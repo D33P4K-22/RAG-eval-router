@@ -3,8 +3,9 @@
 import argparse
 import sys
 import time
+from pathlib import Path
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 
 from app.config import PROJECT_ROOT
 from app.rag.chunker import load_chunks
@@ -17,13 +18,15 @@ from app.rag.generator import (
     build_prompt,
 )
 from app.rag.retriever import TOP_K, SearchResult, load_index
-from app.router import route
-from evaluation.dataset import load_questions
+from app.router import STRONG_MODEL, route
+from evaluation.dataset import TestQuestion, load_questions
 from evaluation.retrieval import query_vectors
 
 JUDGE_MODEL = MODEL
 RESULTS_DIR = PROJECT_ROOT / "evaluation" / "results"
+HARD_PATH = PROJECT_ROOT / "evaluation" / "hard_questions.json"
 PAUSE_SECONDS = 9  # two calls per question keeps us under 15 a minute
+STRONG_PAUSE_SECONDS = 13  # the strong model allows only 5 calls a minute
 REFUSAL = "I don't know based on the provided documents"
 JUDGE_PROMPT = (
     "You grade an answer produced by a retrieval system. The sources, question "
@@ -93,15 +96,29 @@ def print_summary(report: Report) -> None:
         print(f"Answered by {model}: {sum(r.model == model for r in records)}")
 
 
-def run(mode: str, limit: int | None) -> None:
-    path = RESULTS_DIR / f"answers_{mode}.json"
+def load_hard_questions(path: Path = HARD_PATH) -> list[TestQuestion]:
+    return TypeAdapter(list[TestQuestion]).validate_json(
+        path.read_text(encoding="utf-8")
+    )
+
+
+def pick_model(mode: str, question: str) -> str:
+    if mode == "baseline":
+        return MODEL
+    return STRONG_MODEL if mode == "strong" else route(question).model
+
+
+def run(mode: str, question_set: str, limit: int | None) -> None:
+    prefix = "answers" if question_set == "easy" else "answers_hard"
+    path = RESULTS_DIR / f"{prefix}_{mode}.json"
     report = (
         Report.model_validate_json(path.read_text(encoding="utf-8"))
         if path.exists()
         else Report(mode=mode, judge_model=JUDGE_MODEL)
     )
     done = {(r.id, r.question) for r in report.records}
-    questions = load_questions()[:limit]
+    load = load_questions if question_set == "easy" else load_hard_questions
+    questions = load()[:limit]
     load_chunks()  # fail early if the documents are missing
     index = load_index()
     vectors = query_vectors(questions)
@@ -110,7 +127,7 @@ def run(mode: str, limit: int | None) -> None:
         if (question.id, question.question) in done:
             continue
         if called:
-            time.sleep(PAUSE_SECONDS)
+            time.sleep(PAUSE_SECONDS if mode == "baseline" else STRONG_PAUSE_SECONDS)
         called = True
         sources = sorted(
             (
@@ -120,7 +137,7 @@ def run(mode: str, limit: int | None) -> None:
             key=lambda result: result.score,
             reverse=True,
         )[:TOP_K]
-        model = MODEL if mode == "baseline" else route(question.question).model
+        model = pick_model(mode, question.question)
         answer = answer_from(question.question, sources, model)
         report.records.append(
             Record(
@@ -144,11 +161,12 @@ def run(mode: str, limit: int | None) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["baseline", "routed"])
+    parser.add_argument("mode", choices=["baseline", "strong", "routed"])
+    parser.add_argument("--set", choices=["easy", "hard"], default="easy")
     parser.add_argument("--limit", type=int, help="only the first N questions")
     args = parser.parse_args()
     try:
-        run(args.mode, args.limit)
+        run(args.mode, args.set, args.limit)
     except (
         EmbeddingError, ValidationError, ValueError, LookupError, OSError
     ) as error:

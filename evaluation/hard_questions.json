@@ -1,0 +1,58 @@
+[
+  {
+    "id": "h01",
+    "question": "Why does a default list argument keep its old values between calls, and how do I avoid that?",
+    "source": "controlflow.rst",
+    "evidence": "The default value is evaluated only once",
+    "kind": "direct"
+  },
+  {
+    "id": "h02",
+    "question": "What is the difference between a list and a tuple, and when should I use each?",
+    "source": "datastructures.rst",
+    "evidence": "Tuples are :term:`immutable`",
+    "kind": "direct"
+  },
+  {
+    "id": "h03",
+    "question": "Why is a list a poor choice for a queue, and what should I use instead?",
+    "source": "datastructures.rst",
+    "evidence": "collections.deque",
+    "kind": "direct"
+  },
+  {
+    "id": "h04",
+    "question": "Compare class variables and instance variables. Why can a shared list cause bugs?",
+    "source": "classes.rst",
+    "evidence": "shared by all instances",
+    "kind": "direct"
+  },
+  {
+    "id": "h05",
+    "question": "If a finally clause contains a return statement, what happens to an exception raised in the try block, and why?",
+    "source": "errors.rst",
+    "evidence": ":keyword:`finally` clause",
+    "kind": "direct"
+  },
+  {
+    "id": "h06",
+    "question": "Why might from package import * not import all the submodules, and how can a package author control it?",
+    "source": "modules.rst",
+    "evidence": "__all__",
+    "kind": "direct"
+  },
+  {
+    "id": "h07",
+    "question": "How does Python decide which scope a name belongs to, and what is the difference between global and nonlocal?",
+    "source": "classes.rst",
+    "evidence": "nonlocal",
+    "kind": "direct"
+  },
+  {
+    "id": "h08",
+    "question": "Why should I avoid modifying a dictionary while looping over it, and what are two safe alternatives?",
+    "source": "controlflow.rst",
+    "evidence": "iterating over that same collection",
+    "kind": "direct"
+  }
+]

@@ -11,6 +11,10 @@ from app.rag.retriever import SearchResult, search
 MODEL = "gemini-3.5-flash-lite"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 MAX_OUTPUT_TOKENS = 2048
+# Writing an answer takes far longer than embedding, especially for a model
+# that "thinks" first. Fewer attempts, because each one can use up daily quota.
+GENERATION_TIMEOUT_SECONDS = 90
+GENERATION_ATTEMPTS = 2
 SYSTEM_PROMPT = (
     "You answer questions about Python using only the numbered sources provided. "
     "Cite the sources you use, like [1]. "
@@ -75,7 +79,14 @@ def answer_from(
         "generationConfig": {"maxOutputTokens": MAX_OUTPUT_TOKENS},
     }
     url = f"{BASE_URL}/{model}:generateContent"
-    response = GenerateResponse.model_validate_json(post_json(payload, url))
+    response = GenerateResponse.model_validate_json(
+        post_json(
+            payload,
+            url,
+            timeout=GENERATION_TIMEOUT_SECONDS,
+            attempts=GENERATION_ATTEMPTS,
+        )
+    )
     candidate = response.candidates[0]
     text = "".join(p.text for p in candidate.content.parts if not p.thought).strip()
     if candidate.finishReason != "STOP" or not text:

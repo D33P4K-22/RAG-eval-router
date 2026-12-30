@@ -40,7 +40,12 @@ def format_query(question: str) -> str:
     return f"task: search result | query: {question}"
 
 
-def post_json(payload: dict[str, object], url: str = URL) -> bytes:
+def post_json(
+    payload: dict[str, object],
+    url: str = URL,
+    timeout: float = TIMEOUT_SECONDS,
+    attempts: int = MAX_ATTEMPTS,
+) -> bytes:
     """Send one request, retrying failures that may be temporary."""
     request = Request(
         url,
@@ -52,9 +57,9 @@ def post_json(payload: dict[str, object], url: str = URL) -> bytes:
         method="POST",
     )
     problem = ""
-    for attempt in range(1, MAX_ATTEMPTS + 1):
+    for attempt in range(1, attempts + 1):
         try:
-            with urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            with urlopen(request, timeout=timeout) as response:
                 return response.read()
         except HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")[:500]
@@ -64,7 +69,7 @@ def post_json(payload: dict[str, object], url: str = URL) -> bytes:
                 break
         except (OSError, HTTPException) as error:
             problem = f"Network problem: {error}"
-        if attempt < MAX_ATTEMPTS:
+        if attempt < attempts:
             time.sleep(5 * 2 ** (attempt - 1))  # 5, 10, 20 seconds
     raise EmbeddingError(problem)
 
