@@ -1,0 +1,636 @@
+{
+  "mode": "baseline",
+  "judge_model": "gemini-3.5-flash-lite",
+  "records": [
+    {
+      "id": "q01",
+      "question": "How do I create a virtual environment?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To create a virtual environment, decide upon a directory where you want to place it, and run the `venv` module as a script with the directory path [1]. For example:\n\n```\npython -m venv tutorial-env\n```\n\nThis will create the directory (if it doesn't exist) along with directories inside it containing a copy of the Python interpreter and various supporting files [1].",
+      "source_ids": [
+        "venv:1",
+        "venv:0",
+        "venv:2",
+        "venv:3"
+      ],
+      "refused": false,
+      "input_tokens": 1267,
+      "output_tokens": 83,
+      "latency_seconds": 2.1282337000011466,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains how to create a virtual environment based directly on the provided sources."
+      }
+    },
+    {
+      "id": "q02",
+      "question": "How do I turn on my venv in Windows?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To activate your virtual environment on Windows, run the following command [1]:\n\n```\ntutorial-env\\Scripts\\activate\n```\n*(Note: Replace `tutorial-env` with the actual path or name of your virtual environment directory if it is different).*",
+      "source_ids": [
+        "venv:1",
+        "venv:2",
+        "venv:0",
+        "venv:3"
+      ],
+      "refused": false,
+      "input_tokens": 1270,
+      "output_tokens": 53,
+      "latency_seconds": 1.7374609999969834,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer correctly identifies the command to activate a virtual environment on Windows based on the provided source text, and includes a helpful and accurate note about replacing the directory name."
+      }
+    },
+    {
+      "id": "q03",
+      "question": "How can I save the list of installed packages so a teammate gets the same ones?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "You can save the list of installed packages into a `requirements.txt` file by using `python -m pip freeze > requirements.txt` [1, 3]. This file can then be committed to version control and shared with teammates [1], who can install all the necessary packages by running:\n\n```bash\npython -m pip install -r requirements.txt\n```",
+      "source_ids": [
+        "venv:5",
+        "venv:3",
+        "venv:4",
+        "modules:15"
+      ],
+      "refused": false,
+      "input_tokens": 1500,
+      "output_tokens": 77,
+      "latency_seconds": 1.2045102999982191,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses the prompt using the provided source material, explaining how to generate a requirements.txt file with 'pip freeze' and how teammates can install them using 'pip install -r'."
+      }
+    },
+    {
+      "id": "q04",
+      "question": "What does enumerate do?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "When looping through a sequence, the :func:`enumerate` function can be used to retrieve the position index and corresponding value at the same time [2].",
+      "source_ids": [
+        "controlflow:3",
+        "datastructures:20",
+        "controlflow:4",
+        "datastructures:17"
+      ],
+      "refused": false,
+      "input_tokens": 1462,
+      "output_tokens": 31,
+      "latency_seconds": 2.6204296000069007,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer is completely faithful to the provided source text and directly answers the question about what the enumerate function does."
+      }
+    },
+    {
+      "id": "q05",
+      "question": "How do I loop over two lists at the same time?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To loop over two or more sequences at the same time, you can pair the entries using the `zip` function [1].",
+      "source_ids": [
+        "datastructures:20",
+        "datastructures:21",
+        "controlflow:2",
+        "datastructures:7"
+      ],
+      "refused": false,
+      "input_tokens": 1434,
+      "output_tokens": 26,
+      "latency_seconds": 0.8147589000000153,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses the question using information provided directly in the sources."
+      }
+    },
+    {
+      "id": "q06",
+      "question": "Which collection type removes duplicate items?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "Based on the provided documents, a *set* is an unordered collection with no duplicate elements, and basic uses include eliminating duplicate entries [1].",
+      "source_ids": [
+        "datastructures:15",
+        "datastructures:17",
+        "datastructures:25",
+        "introduction:10"
+      ],
+      "refused": false,
+      "input_tokens": 1380,
+      "output_tokens": 29,
+      "latency_seconds": 2.591670300011174,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer correctly identifies that a set is the collection type that removes/has no duplicate items, fully supported by the source text."
+      }
+    },
+    {
+      "id": "q07",
+      "question": "Can I change a tuple after making it?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "No, tuples are immutable, meaning it is not possible to assign to the individual items of a tuple or change their content after they are created [1, 2].",
+      "source_ids": [
+        "datastructures:12",
+        "datastructures:13",
+        "introduction:10",
+        "datastructures:14"
+      ],
+      "refused": false,
+      "input_tokens": 1444,
+      "output_tokens": 34,
+      "latency_seconds": 3.953772300010314,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer directly and accurately addresses the question using information from the sources, correctly stating that tuples are immutable and their items cannot be reassigned or changed after creation."
+      }
+    },
+    {
+      "id": "q08",
+      "question": "What is a list comprehension?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "A list comprehension provides a concise way to create lists [1]. It consists of brackets containing an expression followed by a `for` clause, and zero or more `for` or `if` clauses, resulting in a new list evaluated in that context [1]. Common applications include making new lists where each element is the result of operations applied to each member of another sequence or iterable, or creating a subsequence of those elements that satisfy a certain condition [1].",
+      "source_ids": [
+        "datastructures:6",
+        "datastructures:8",
+        "datastructures:9",
+        "datastructures:10"
+      ],
+      "refused": false,
+      "input_tokens": 1597,
+      "output_tokens": 92,
+      "latency_seconds": 1.6746781999972882,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely defines what a list comprehension is using the provided sources, covering its purpose, structure, and common applications."
+      }
+    },
+    {
+      "id": "q09",
+      "question": "How can I use a list as a queue efficiently?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "Lists are not efficient for use as a queue because doing inserts or pops from the beginning of a list is slow (as all other elements must be shifted by one) [1]. \n\nTo implement a queue efficiently, you should use `collections.deque`, which is designed to have fast appends and pops from both ends [1].",
+      "source_ids": [
+        "datastructures:5",
+        "datastructures:4",
+        "datastructures:1",
+        "introduction:10"
+      ],
+      "refused": false,
+      "input_tokens": 1535,
+      "output_tokens": 68,
+      "latency_seconds": 5.783718400009093,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer directly and accurately addresses the question using the provided sources, explaining why lists are inefficient for queues and recommending collections.deque for efficient implementation."
+      }
+    },
+    {
+      "id": "q10",
+      "question": "What does the range function return?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "The `range` function returns an object that returns the successive items of the desired sequence when you iterate over it [1]. In many ways, this object behaves as if it is a list, but it is not actually a list [1].",
+      "source_ids": [
+        "controlflow:3",
+        "controlflow:4",
+        "controlflow:16",
+        "modules:10"
+      ],
+      "refused": false,
+      "input_tokens": 1223,
+      "output_tokens": 49,
+      "latency_seconds": 0.6959563000127673,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately states that the range function returns an object that yields successive items when iterated over and behaves like a list without actually being one, which is fully supported by the provided source [1]."
+      }
+    },
+    {
+      "id": "q11",
+      "question": "What does the pass statement do?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "The `pass` statement does nothing and is silently ignored [1]. It can be used when a statement is required syntactically but the program does not require any action, such as for creating minimal classes or as a placeholder for a function or conditional body while working on new code [1].",
+      "source_ids": [
+        "controlflow:8",
+        "controlflow:9",
+        "controlflow:5",
+        "errors:16"
+      ],
+      "refused": false,
+      "input_tokens": 1189,
+      "output_tokens": 59,
+      "latency_seconds": 1.7368698000063887,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely describes what the pass statement does, based entirely on the provided sources."
+      }
+    },
+    {
+      "id": "q12",
+      "question": "Why does a default list argument keep growing between calls?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "A default list argument keeps growing between calls because the default value is evaluated only once when the function is defined, rather than evaluated on each subsequent call [1]. This causes the same mutable object to be shared and accumulated across subsequent calls [1].",
+      "source_ids": [
+        "controlflow:20",
+        "controlflow:17",
+        "classes:2",
+        "controlflow:19"
+      ],
+      "refused": false,
+      "input_tokens": 1025,
+      "output_tokens": 49,
+      "latency_seconds": 2.088996299993596,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer is completely faithful to the provided source text and directly answers the question by explaining that the default value is evaluated only once upon function definition, causing the mutable list object to be shared across subsequent calls."
+      }
+    },
+    {
+      "id": "q13",
+      "question": "How do I write a small anonymous function?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "Small anonymous functions can be created using the `lambda` keyword [1].",
+      "source_ids": [
+        "controlflow:33",
+        "controlflow:18",
+        "controlflow:17",
+        "controlflow:14"
+      ],
+      "refused": false,
+      "input_tokens": 996,
+      "output_tokens": 15,
+      "latency_seconds": 1.9616389000002528,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer directly and accurately addresses how to write a small anonymous function using the information provided in source [1]."
+      }
+    },
+    {
+      "id": "q14",
+      "question": "How can a function accept any number of arguments?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "A function can accept an arbitrary number of arguments by specifying a parameter preceded by an asterisk (such as `*args`) [1, 2]. These variable arguments will be wrapped up in a tuple [2].",
+      "source_ids": [
+        "controlflow:18",
+        "controlflow:31",
+        "controlflow:25",
+        "controlflow:24"
+      ],
+      "refused": false,
+      "input_tokens": 649,
+      "output_tokens": 43,
+      "latency_seconds": 0.6142738999915309,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains how a function can accept an arbitrary number of arguments using an asterisk prefix, citing the provided sources correctly."
+      }
+    },
+    {
+      "id": "q15",
+      "question": "What is a docstring?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "The first statement of a function body can optionally be a string literal, which is the function's documentation string, or docstring [3].",
+      "source_ids": [
+        "controlflow:34",
+        "controlflow:35",
+        "controlflow:14",
+        "introduction:4"
+      ],
+      "refused": false,
+      "input_tokens": 1281,
+      "output_tokens": 29,
+      "latency_seconds": 0.6122111000004224,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer is completely faithful to the provided sources and directly answers the question by defining what a docstring is using the exact information from source [3]."
+      }
+    },
+    {
+      "id": "q16",
+      "question": "How do I stop my program from crashing when something goes wrong?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "You can handle execution errors, called exceptions, by using a `try` ... `except` statement [1, 2]. \n\nWhen using this statement:\n* First, the code inside the *try clause* is executed [1].\n* If an exception occurs during execution, the rest of the clause is skipped [1]. If its type matches the exception named after the `except` keyword, the *except clause* is executed, preventing the program from crashing and allowing execution to continue normally after the block [1].\n\nFor example:\n```python\nwhile True:\n    try:\n        x = int(input(\"Please enter a number: \"))\n        break\n    except ValueError:\n        print(\"Oops! That was no valid number. Try again...\")\n```\n\nIf an exception occurs that does not match the named exception, it is passed on to outer `try` statements, or if no handler is found, it becomes an unhandled exception and execution stops with an error message [1].",
+      "source_ids": [
+        "errors:4",
+        "errors:2",
+        "errors:7",
+        "errors:8"
+      ],
+      "refused": false,
+      "input_tokens": 1336,
+      "output_tokens": 209,
+      "latency_seconds": 3.240992199993343,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and comprehensively addresses the question using information provided exclusively in the sources. It explains how to handle exceptions using try...except statements with supporting details and examples from the text."
+      }
+    },
+    {
+      "id": "q17",
+      "question": "How do I raise an exception myself?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "You can force a specified exception to occur by using the `raise` statement [1]. The sole argument to `raise` must be either an exception instance or an exception class that derives from `BaseException` (such as `Exception` or one of its subclasses) [1]. \n\nFor example:\n```python\nraise NameError('HiThere')\n```\n[1]\n\nIf you pass an exception class, it will be implicitly instantiated by calling its constructor with no arguments (for example, `raise ValueError` is shorthand for `raise ValueError()`) [1]. You can also use a bare `raise` statement inside an `except` block to re-raise an exception [1].",
+      "source_ids": [
+        "errors:9",
+        "errors:12",
+        "errors:2",
+        "errors:4"
+      ],
+      "refused": false,
+      "input_tokens": 1271,
+      "output_tokens": 143,
+      "latency_seconds": 2.0688036999927135,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains how to raise an exception using the raise statement, citing the correct source and providing all necessary details."
+      }
+    },
+    {
+      "id": "q18",
+      "question": "What is the finally clause for?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "The `finally` clause is intended to define clean-up actions that must be executed under all circumstances, running as the last task before the `try` statement completes [1]. It executes whether or not the `try` statement produces an exception [1]. In real-world applications, the `finally` clause is useful for releasing external resources (such as files or network connections) regardless of whether the use of the resource was successful [2].",
+      "source_ids": [
+        "errors:13",
+        "errors:15",
+        "errors:14",
+        "errors:16"
+      ],
+      "refused": false,
+      "input_tokens": 1246,
+      "output_tokens": 90,
+      "latency_seconds": 3.5841490000020713,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses what the finally clause is for using details directly supported by the provided sources."
+      }
+    },
+    {
+      "id": "q19",
+      "question": "How do I define my own error type?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "You can define your own error type by creating a new exception class [1]. These user-defined exceptions should typically be derived from the `Exception` class, either directly or indirectly [1]. \n\nWhile exception classes can do anything any other class can do, they are usually kept simple and often only offer a number of attributes that allow information about the error to be extracted by handlers [1]. Additionally, they are typically defined with names that end in \"Error\" [1].",
+      "source_ids": [
+        "errors:12",
+        "errors:2",
+        "errors:0",
+        "errors:17"
+      ],
+      "refused": false,
+      "input_tokens": 1020,
+      "output_tokens": 97,
+      "latency_seconds": 1.2345487999991747,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses the user's question using the provided source material, citing the correct source for every claim."
+      }
+    },
+    {
+      "id": "q20",
+      "question": "What does if __name__ == '__main__' mean?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "When a Python module is executed as a script with `python fibo.py <arguments>`, the code inside the module is executed with the `__name__` variable set to `\"__main__\"` [1]. By adding an `if __name__ == \"__main__\":` check at the end of the module, you can ensure that the code inside that block (such as command-line argument parsing or a test suite) only runs when the file is executed directly as a script, and does not run when the module is imported [1].",
+      "source_ids": [
+        "modules:4",
+        "modules:0",
+        "modules:2",
+        "classes:5"
+      ],
+      "refused": false,
+      "input_tokens": 1336,
+      "output_tokens": 111,
+      "latency_seconds": 4.268306300000404,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains what 'if __name__ == \"__main__\"' means based on the provided source text, detailing how it behaves when a module is executed as a script versus when it is imported."
+      }
+    },
+    {
+      "id": "q21",
+      "question": "Where does Python look for a module I import?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "When you import a module, the interpreter first searches for a built-in module with that name (these are listed in `sys.builtin_module_names`) [1]. \n\nIf it is not found, the interpreter searches for a file named `<modulename>.py` in a list of directories given by the variable `sys.path` [1]. `sys.path` is initialized from the following locations:\n* The directory containing the input script (or the current directory when no file is specified) [1].\n* `PYTHONPATH` (a list of directory names) [1].\n* The installation-dependent default (which convention includes a `site-packages` directory) [1].",
+      "source_ids": [
+        "modules:5",
+        "modules:6",
+        "modules:0",
+        "modules:9"
+      ],
+      "refused": false,
+      "input_tokens": 1149,
+      "output_tokens": 147,
+      "latency_seconds": 0.9835775999963516,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses the question using the provided sources, detailing both the built-in module search and the sys.path search path initialization."
+      }
+    },
+    {
+      "id": "q22",
+      "question": "What is the dir function used for?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "The built-in function `dir` is used to find out which names a module defines [1]. Without arguments, it lists the names you have defined currently [3].",
+      "source_ids": [
+        "modules:10",
+        "modules:11",
+        "modules:12",
+        "modules:13"
+      ],
+      "refused": false,
+      "input_tokens": 1258,
+      "output_tokens": 35,
+      "latency_seconds": 3.9986089000012726,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately states that the dir function is used to find out which names a module defines and lists currently defined names without arguments, both of which are directly supported by the sources."
+      }
+    },
+    {
+      "id": "q23",
+      "question": "What makes a folder a package?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "Based on the provided documents, the presence of an `__init__.py` file is required to make Python treat directories containing the file as packages (unless using a namespace package) [1].",
+      "source_ids": [
+        "modules:16",
+        "modules:15",
+        "modules:22",
+        "modules:17"
+      ],
+      "refused": false,
+      "input_tokens": 1235,
+      "output_tokens": 39,
+      "latency_seconds": 0.9334989000053611,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and directly explains that an `__init__.py` file is required for Python to treat a directory as a package, which is fully supported by source [1]."
+      }
+    },
+    {
+      "id": "q24",
+      "question": "How do I put variables inside a string with f-strings?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To include the value of Python expressions or variables inside a string using f-strings, you prefix the string with ``f`` or ``F`` and write the expressions or variables inside the string using ``{expression}`` [1, 4].",
+      "source_ids": [
+        "inputoutput:4",
+        "inputoutput:3",
+        "inputoutput:6",
+        "inputoutput:1"
+      ],
+      "refused": false,
+      "input_tokens": 1700,
+      "output_tokens": 50,
+      "latency_seconds": 1.1483484000054887,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer is completely faithful to the provided sources and directly and fully answers the question about how to use f-strings to put variables inside a string."
+      }
+    },
+    {
+      "id": "q25",
+      "question": "How do I open a file so that it closes automatically?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To open a file so that it closes automatically, you can use the `with` statement [1, 2]. For example:\n\n```python\nwith open(\"myfile.txt\") as f:\n    for line in f:\n        print(line, end=\"\")\n```\n\nAfter the `with` statement is executed, the file is always closed properly and promptly, even if a problem or exception is encountered while processing the file [1, 2].",
+      "source_ids": [
+        "errors:16",
+        "inputoutput:11",
+        "inputoutput:12",
+        "inputoutput:10"
+      ],
+      "refused": false,
+      "input_tokens": 1273,
+      "output_tokens": 95,
+      "latency_seconds": 2.716466700003366,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses the question using information directly supported by the provided sources."
+      }
+    },
+    {
+      "id": "q26",
+      "question": "How do I save Python data as JSON?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "To save Python data as JSON, you can use the standard module called `json` [1]. \n\n* To view the string representation of an object ``x``, you can use the `json.dumps()` function [1, 2]:\n  ```python\n  import json\n  json.dumps(x)\n  ```\n\n* To serialize an object ``x`` directly to a text file ``f`` that has been opened for writing, you can use the `json.dump()` function [2]:\n  ```python\n  json.dump(x, f)\n  ```\n  *(Note: JSON files must be encoded in UTF-8, so it is recommended to use `encoding=\"utf-8\"` when opening the file [2]).*",
+      "source_ids": [
+        "inputoutput:16",
+        "inputoutput:17",
+        "inputoutput:0",
+        "inputoutput:11"
+      ],
+      "refused": false,
+      "input_tokens": 1247,
+      "output_tokens": 160,
+      "latency_seconds": 4.329320599994389,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains how to save Python data as JSON using the provided sources, covering both json.dumps and json.dump along with the UTF-8 encoding recommendation."
+      }
+    },
+    {
+      "id": "q27",
+      "question": "What is the self argument in a method?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "Often, the first argument of a method is called `self` [1]. The instance object is passed as this first argument of the function when a method is called [2]. The name `self` has absolutely no special meaning to Python and is nothing more than a convention [1].",
+      "source_ids": [
+        "classes:19",
+        "classes:14",
+        "classes:15",
+        "controlflow:17"
+      ],
+      "refused": false,
+      "input_tokens": 1074,
+      "output_tokens": 58,
+      "latency_seconds": 0.6795445999887306,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and comprehensively explains what the self argument is based on the provided sources, noting that it is a convention for the first argument of a method, has no special meaning to Python, and represents the instance object passed to the function."
+      }
+    },
+    {
+      "id": "q28",
+      "question": "What does __init__ do in a class?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "When a class defines an `__init__` method, class instantiation automatically invokes `__init__` for the newly created class instance [1]. \n\nWhile the instantiation operation (\"calling\" a class object) creates an empty object [2], many classes use `__init__` to customize instances to a specific initial state [2]. Any arguments given to the class instantiation operator are passed on to `__init__` [1], allowing attributes (such as `self.r`, `self.i`, or `self.data`) to be initialized on the object [1, 2].",
+      "source_ids": [
+        "classes:12",
+        "classes:11",
+        "classes:0",
+        "classes:10"
+      ],
+      "refused": false,
+      "input_tokens": 1198,
+      "output_tokens": 122,
+      "latency_seconds": 2.454514900004142,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and comprehensively describes the purpose and behavior of the __init__ method during class instantiation based on the provided sources."
+      }
+    },
+    {
+      "id": "q29",
+      "question": "How can one class reuse the behaviour of another?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "One class can reuse the behavior of another by using inheritance. A derived class can be defined by specifying a base class (or multiple base classes) in parentheses after the class name:\n\n```python\nclass DerivedClassName(BaseClassName):\n    <statement-1>\n    ...\n```\n\nWhen an attribute or method is requested on an instance of the derived class and is not found in the class itself, the search proceeds to look in the base class (and applies recursively if the base class is derived from another class) [1]. \n\nAdditionally, derived classes can override methods of their base classes, and if an overriding method wants to extend rather than simply replace the base class method, it can call the base class method directly using `BaseClassName.methodname(self, arguments)` [2].",
+      "source_ids": [
+        "classes:21",
+        "classes:22",
+        "classes:23",
+        "classes:1"
+      ],
+      "refused": false,
+      "input_tokens": 1222,
+      "output_tokens": 163,
+      "latency_seconds": 8.8810550999915,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely explains how a class can reuse the behavior of another using inheritance based on the provided sources. It includes syntax and details about attribute resolution and method extension."
+      }
+    },
+    {
+      "id": "q30",
+      "question": "How do I write a function that produces values one at a time with yield?",
+      "model": "gemini-3.5-flash-lite",
+      "answer": "You can write a generator by creating a regular function that uses the `yield` statement whenever it wants to return data [1]. Each time `next` is called on the generator, it resumes where it left off, remembering all of its data values and the statement that was last executed [1]. \n\nFor example [1]:\n```python\ndef reverse(data):\n    for index in range(len(data)-1, -1, -1):\n        yield data[index]\n```",
+      "source_ids": [
+        "classes:30",
+        "classes:31",
+        "controlflow:16",
+        "classes:28"
+      ],
+      "refused": false,
+      "input_tokens": 1663,
+      "output_tokens": 104,
+      "latency_seconds": 2.820652299997164,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer directly and accurately answers the question using information and code examples exclusively sourced from the provided text."
+      }
+    }
+  ]
+}
