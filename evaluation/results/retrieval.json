@@ -1,0 +1,784 @@
+{
+  "summary": {
+    "vector": {
+      "hit_at_1": 0.8,
+      "hit_at_4": 1.0,
+      "recall_at_4": 0.9555555555555556,
+      "mrr": 0.8944444444444444
+    },
+    "bm25": {
+      "hit_at_1": 0.4666666666666667,
+      "hit_at_4": 0.8333333333333334,
+      "recall_at_4": 0.7777777777777778,
+      "mrr": 0.6444444444444444
+    },
+    "hybrid": {
+      "hit_at_1": 0.8,
+      "hit_at_4": 1.0,
+      "recall_at_4": 0.9222222222222223,
+      "mrr": 0.8722222222222222
+    }
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "kind": "direct",
+      "relevant": [
+        "venv:1"
+      ],
+      "vector": [
+        "venv:1",
+        "venv:0",
+        "venv:2",
+        "venv:3"
+      ],
+      "bm25": [
+        "venv:1",
+        "venv:0",
+        "venv:2",
+        "venv:4"
+      ],
+      "hybrid": [
+        "venv:1",
+        "venv:0",
+        "venv:2",
+        "venv:4"
+      ]
+    },
+    {
+      "id": "q02",
+      "kind": "paraphrase",
+      "relevant": [
+        "venv:1"
+      ],
+      "vector": [
+        "venv:1",
+        "venv:2",
+        "venv:0",
+        "venv:3"
+      ],
+      "bm25": [
+        "venv:1",
+        "inputoutput:4",
+        "datastructures:9",
+        "introduction:7"
+      ],
+      "hybrid": [
+        "venv:1",
+        "inputoutput:4",
+        "modules:6",
+        "inputoutput:11"
+      ]
+    },
+    {
+      "id": "q03",
+      "kind": "paraphrase",
+      "relevant": [
+        "venv:4",
+        "venv:5"
+      ],
+      "vector": [
+        "venv:5",
+        "venv:3",
+        "venv:4",
+        "modules:15"
+      ],
+      "bm25": [
+        "venv:4",
+        "venv:3",
+        "datastructures:9",
+        "venv:5"
+      ],
+      "hybrid": [
+        "venv:4",
+        "venv:3",
+        "venv:5",
+        "venv:0"
+      ]
+    },
+    {
+      "id": "q04",
+      "kind": "exact-term",
+      "relevant": [
+        "datastructures:20"
+      ],
+      "vector": [
+        "controlflow:3",
+        "datastructures:20",
+        "controlflow:4",
+        "datastructures:17"
+      ],
+      "bm25": [
+        "datastructures:20",
+        "controlflow:35",
+        "modules:14",
+        "controlflow:3"
+      ],
+      "hybrid": [
+        "datastructures:20",
+        "controlflow:3",
+        "controlflow:35",
+        "controlflow:4"
+      ]
+    },
+    {
+      "id": "q05",
+      "kind": "paraphrase",
+      "relevant": [
+        "datastructures:20",
+        "datastructures:9"
+      ],
+      "vector": [
+        "datastructures:20",
+        "datastructures:21",
+        "controlflow:2",
+        "datastructures:7"
+      ],
+      "bm25": [
+        "datastructures:20",
+        "classes:28",
+        "controlflow:3",
+        "datastructures:21"
+      ],
+      "hybrid": [
+        "datastructures:20",
+        "datastructures:21",
+        "controlflow:2",
+        "controlflow:3"
+      ]
+    },
+    {
+      "id": "q06",
+      "kind": "paraphrase",
+      "relevant": [
+        "datastructures:15",
+        "datastructures:21"
+      ],
+      "vector": [
+        "datastructures:15",
+        "datastructures:17",
+        "datastructures:25",
+        "introduction:10"
+      ],
+      "bm25": [
+        "controlflow:2",
+        "datastructures:15",
+        "datastructures:1",
+        "introduction:10"
+      ],
+      "hybrid": [
+        "datastructures:15",
+        "introduction:10",
+        "datastructures:1",
+        "datastructures:17"
+      ]
+    },
+    {
+      "id": "q07",
+      "kind": "paraphrase",
+      "relevant": [
+        "datastructures:13"
+      ],
+      "vector": [
+        "datastructures:12",
+        "datastructures:13",
+        "introduction:10",
+        "datastructures:14"
+      ],
+      "bm25": [
+        "inputoutput:4",
+        "classes:8",
+        "controlflow:37",
+        "datastructures:21"
+      ],
+      "hybrid": [
+        "datastructures:12",
+        "introduction:10",
+        "datastructures:13",
+        "controlflow:31"
+      ]
+    },
+    {
+      "id": "q08",
+      "kind": "direct",
+      "relevant": [
+        "datastructures:6"
+      ],
+      "vector": [
+        "datastructures:6",
+        "datastructures:8",
+        "datastructures:9",
+        "datastructures:10"
+      ],
+      "bm25": [
+        "datastructures:9",
+        "datastructures:6",
+        "datastructures:8",
+        "datastructures:20"
+      ],
+      "hybrid": [
+        "datastructures:6",
+        "datastructures:9",
+        "datastructures:8",
+        "controlflow:17"
+      ]
+    },
+    {
+      "id": "q09",
+      "kind": "direct",
+      "relevant": [
+        "datastructures:5"
+      ],
+      "vector": [
+        "datastructures:5",
+        "datastructures:4",
+        "datastructures:1",
+        "introduction:10"
+      ],
+      "bm25": [
+        "datastructures:5",
+        "datastructures:9",
+        "controlflow:3",
+        "introduction:7"
+      ],
+      "hybrid": [
+        "datastructures:5",
+        "datastructures:4",
+        "datastructures:1",
+        "introduction:10"
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "exact-term",
+      "relevant": [
+        "controlflow:3"
+      ],
+      "vector": [
+        "controlflow:3",
+        "controlflow:4",
+        "controlflow:16",
+        "modules:10"
+      ],
+      "bm25": [
+        "datastructures:20",
+        "controlflow:4",
+        "classes:30",
+        "classes:14"
+      ],
+      "hybrid": [
+        "controlflow:4",
+        "controlflow:3",
+        "controlflow:16",
+        "controlflow:32"
+      ]
+    },
+    {
+      "id": "q11",
+      "kind": "exact-term",
+      "relevant": [
+        "controlflow:8"
+      ],
+      "vector": [
+        "controlflow:8",
+        "controlflow:9",
+        "controlflow:5",
+        "errors:16"
+      ],
+      "bm25": [
+        "controlflow:8",
+        "errors:5",
+        "controlflow:35",
+        "classes:7"
+      ],
+      "hybrid": [
+        "controlflow:8",
+        "controlflow:2",
+        "errors:4",
+        "controlflow:16"
+      ]
+    },
+    {
+      "id": "q12",
+      "kind": "paraphrase",
+      "relevant": [
+        "controlflow:20"
+      ],
+      "vector": [
+        "controlflow:20",
+        "controlflow:17",
+        "classes:2",
+        "controlflow:19"
+      ],
+      "bm25": [
+        "controlflow:20",
+        "modules:9",
+        "classes:24",
+        "controlflow:32"
+      ],
+      "hybrid": [
+        "controlflow:20",
+        "controlflow:19",
+        "controlflow:17",
+        "controlflow:31"
+      ]
+    },
+    {
+      "id": "q13",
+      "kind": "paraphrase",
+      "relevant": [
+        "controlflow:33"
+      ],
+      "vector": [
+        "controlflow:33",
+        "controlflow:18",
+        "controlflow:17",
+        "controlflow:14"
+      ],
+      "bm25": [
+        "controlflow:33",
+        "controlflow:19",
+        "controlflow:37",
+        "controlflow:3"
+      ],
+      "hybrid": [
+        "controlflow:33",
+        "controlflow:16",
+        "controlflow:14",
+        "controlflow:24"
+      ]
+    },
+    {
+      "id": "q14",
+      "kind": "paraphrase",
+      "relevant": [
+        "controlflow:31"
+      ],
+      "vector": [
+        "controlflow:18",
+        "controlflow:31",
+        "controlflow:25",
+        "controlflow:24"
+      ],
+      "bm25": [
+        "controlflow:31",
+        "controlflow:24",
+        "controlflow:21",
+        "controlflow:18"
+      ],
+      "hybrid": [
+        "controlflow:31",
+        "controlflow:18",
+        "controlflow:24",
+        "controlflow:21"
+      ]
+    },
+    {
+      "id": "q15",
+      "kind": "exact-term",
+      "relevant": [
+        "controlflow:14",
+        "controlflow:34",
+        "controlflow:35"
+      ],
+      "vector": [
+        "controlflow:34",
+        "controlflow:35",
+        "controlflow:14",
+        "introduction:4"
+      ],
+      "bm25": [
+        "datastructures:20",
+        "controlflow:35",
+        "controlflow:14",
+        "classes:11"
+      ],
+      "hybrid": [
+        "controlflow:35",
+        "controlflow:14",
+        "classes:11",
+        "classes:3"
+      ]
+    },
+    {
+      "id": "q16",
+      "kind": "paraphrase",
+      "relevant": [
+        "errors:4"
+      ],
+      "vector": [
+        "errors:4",
+        "errors:2",
+        "errors:7",
+        "errors:8"
+      ],
+      "bm25": [
+        "inputoutput:4",
+        "controlflow:9",
+        "introduction:10",
+        "modules:20"
+      ],
+      "hybrid": [
+        "errors:4",
+        "inputoutput:4",
+        "errors:2",
+        "controlflow:9"
+      ]
+    },
+    {
+      "id": "q17",
+      "kind": "direct",
+      "relevant": [
+        "errors:9"
+      ],
+      "vector": [
+        "errors:9",
+        "errors:12",
+        "errors:2",
+        "errors:4"
+      ],
+      "bm25": [
+        "errors:9",
+        "errors:22",
+        "errors:7",
+        "errors:10"
+      ],
+      "hybrid": [
+        "errors:9",
+        "errors:7",
+        "errors:10",
+        "errors:12"
+      ]
+    },
+    {
+      "id": "q18",
+      "kind": "exact-term",
+      "relevant": [
+        "errors:13",
+        "errors:15"
+      ],
+      "vector": [
+        "errors:13",
+        "errors:15",
+        "errors:14",
+        "errors:16"
+      ],
+      "bm25": [
+        "errors:14",
+        "errors:13",
+        "errors:15",
+        "controlflow:7"
+      ],
+      "hybrid": [
+        "errors:13",
+        "errors:14",
+        "errors:15",
+        "controlflow:6"
+      ]
+    },
+    {
+      "id": "q19",
+      "kind": "paraphrase",
+      "relevant": [
+        "errors:12"
+      ],
+      "vector": [
+        "errors:12",
+        "errors:2",
+        "errors:0",
+        "errors:17"
+      ],
+      "bm25": [
+        "errors:12",
+        "inputoutput:4",
+        "controlflow:17",
+        "errors:2"
+      ],
+      "hybrid": [
+        "errors:12",
+        "errors:2",
+        "controlflow:17",
+        "errors:17"
+      ]
+    },
+    {
+      "id": "q20",
+      "kind": "exact-term",
+      "relevant": [
+        "modules:4"
+      ],
+      "vector": [
+        "modules:4",
+        "modules:0",
+        "modules:2",
+        "classes:5"
+      ],
+      "bm25": [
+        "modules:4",
+        "modules:12",
+        "modules:18",
+        "inputoutput:7"
+      ],
+      "hybrid": [
+        "modules:4",
+        "classes:5",
+        "modules:1",
+        "modules:2"
+      ]
+    },
+    {
+      "id": "q21",
+      "kind": "paraphrase",
+      "relevant": [
+        "modules:16",
+        "modules:5",
+        "modules:9"
+      ],
+      "vector": [
+        "modules:5",
+        "modules:6",
+        "modules:0",
+        "modules:9"
+      ],
+      "bm25": [
+        "modules:21",
+        "modules:7",
+        "modules:2",
+        "introduction:8"
+      ],
+      "hybrid": [
+        "modules:2",
+        "modules:7",
+        "modules:1",
+        "modules:9"
+      ]
+    },
+    {
+      "id": "q22",
+      "kind": "exact-term",
+      "relevant": [
+        "modules:12"
+      ],
+      "vector": [
+        "modules:10",
+        "modules:11",
+        "modules:12",
+        "modules:13"
+      ],
+      "bm25": [
+        "modules:10",
+        "modules:12",
+        "modules:11",
+        "modules:14"
+      ],
+      "hybrid": [
+        "modules:10",
+        "modules:11",
+        "modules:12",
+        "modules:13"
+      ]
+    },
+    {
+      "id": "q23",
+      "kind": "paraphrase",
+      "relevant": [
+        "modules:16"
+      ],
+      "vector": [
+        "modules:16",
+        "modules:15",
+        "modules:22",
+        "modules:17"
+      ],
+      "bm25": [
+        "modules:17",
+        "modules:18",
+        "modules:16",
+        "venv:3"
+      ],
+      "hybrid": [
+        "modules:16",
+        "modules:17",
+        "modules:18",
+        "venv:3"
+      ]
+    },
+    {
+      "id": "q24",
+      "kind": "direct",
+      "relevant": [
+        "inputoutput:1",
+        "inputoutput:3",
+        "inputoutput:4"
+      ],
+      "vector": [
+        "inputoutput:4",
+        "inputoutput:3",
+        "inputoutput:6",
+        "inputoutput:1"
+      ],
+      "bm25": [
+        "introduction:6",
+        "inputoutput:1",
+        "inputoutput:4",
+        "inputoutput:2"
+      ],
+      "hybrid": [
+        "inputoutput:4",
+        "inputoutput:1",
+        "introduction:6",
+        "inputoutput:2"
+      ]
+    },
+    {
+      "id": "q25",
+      "kind": "paraphrase",
+      "relevant": [
+        "inputoutput:11"
+      ],
+      "vector": [
+        "errors:16",
+        "inputoutput:11",
+        "inputoutput:12",
+        "inputoutput:10"
+      ],
+      "bm25": [
+        "inputoutput:10",
+        "inputoutput:12",
+        "controlflow:19",
+        "classes:12"
+      ],
+      "hybrid": [
+        "inputoutput:10",
+        "inputoutput:12",
+        "errors:16",
+        "inputoutput:11"
+      ]
+    },
+    {
+      "id": "q26",
+      "kind": "direct",
+      "relevant": [
+        "inputoutput:17"
+      ],
+      "vector": [
+        "inputoutput:16",
+        "inputoutput:17",
+        "inputoutput:0",
+        "inputoutput:11"
+      ],
+      "bm25": [
+        "inputoutput:16",
+        "inputoutput:17",
+        "classes:18",
+        "introduction:7"
+      ],
+      "hybrid": [
+        "inputoutput:16",
+        "inputoutput:17",
+        "inputoutput:2",
+        "classes:27"
+      ]
+    },
+    {
+      "id": "q27",
+      "kind": "exact-term",
+      "relevant": [
+        "classes:19"
+      ],
+      "vector": [
+        "classes:19",
+        "classes:14",
+        "classes:15",
+        "controlflow:17"
+      ],
+      "bm25": [
+        "classes:14",
+        "classes:19",
+        "classes:20",
+        "classes:29"
+      ],
+      "hybrid": [
+        "classes:19",
+        "classes:14",
+        "classes:15",
+        "classes:20"
+      ]
+    },
+    {
+      "id": "q28",
+      "kind": "exact-term",
+      "relevant": [
+        "classes:12"
+      ],
+      "vector": [
+        "classes:12",
+        "classes:11",
+        "classes:0",
+        "classes:10"
+      ],
+      "bm25": [
+        "classes:26",
+        "classes:12",
+        "controlflow:11",
+        "classes:11"
+      ],
+      "hybrid": [
+        "classes:12",
+        "classes:11",
+        "classes:16",
+        "classes:13"
+      ]
+    },
+    {
+      "id": "q29",
+      "kind": "paraphrase",
+      "relevant": [
+        "classes:21"
+      ],
+      "vector": [
+        "classes:21",
+        "classes:22",
+        "classes:23",
+        "classes:1"
+      ],
+      "bm25": [
+        "classes:24",
+        "classes:21",
+        "classes:20",
+        "classes:28"
+      ],
+      "hybrid": [
+        "classes:21",
+        "classes:24",
+        "classes:22",
+        "classes:20"
+      ]
+    },
+    {
+      "id": "q30",
+      "kind": "direct",
+      "relevant": [
+        "classes:30"
+      ],
+      "vector": [
+        "classes:30",
+        "classes:31",
+        "controlflow:16",
+        "classes:28"
+      ],
+      "bm25": [
+        "classes:30",
+        "controlflow:19",
+        "datastructures:20",
+        "classes:28"
+      ],
+      "hybrid": [
+        "classes:30",
+        "classes:28",
+        "controlflow:16",
+        "controlflow:3"
+      ]
+    }
+  ]
+}
