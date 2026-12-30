@@ -1,6 +1,7 @@
-"""The full request path: cache, route, retrieve, generate, store."""
+"""The full request path: cache, route, retrieve, generate, store, log."""
 
 import logging
+import sqlite3
 import sys
 import time
 
@@ -14,6 +15,7 @@ from app.rag.generator import answer_from
 from app.rag.retriever import SearchResult
 from app.rag.vector_store import QDRANT_DIR, build_collection, search_collection
 from app.router import CHEAP_MODEL, route
+from app.tracking import log_request
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +50,7 @@ def retrieve(query_vector: list[float]) -> list[SearchResult]:
         client.close()
 
 
-def ask(question: str) -> PipelineResult:
+def run_pipeline(question: str) -> PipelineResult:
     if not question.strip():
         raise ValueError("The question is empty.")
     started = time.perf_counter()
@@ -97,6 +99,16 @@ def ask(question: str) -> PipelineResult:
         output_tokens=answer.output_tokens,
         latency_seconds=time.perf_counter() - started,
     )
+
+
+def ask(question: str) -> PipelineResult:
+    """Answer a question and record it. A logging failure never loses the answer."""
+    result = run_pipeline(question)
+    try:
+        log_request(question, result)
+    except (sqlite3.Error, OSError) as error:
+        logger.warning("Could not log the request: %s", error)
+    return result
 
 
 def main() -> int:
