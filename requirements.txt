@@ -3,3 +3,5 @@ pydantic>=2,<3
 qdrant-client>=1.12,<2
 redis>=8,<9
 certifi
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
