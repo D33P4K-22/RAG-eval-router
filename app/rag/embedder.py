@@ -40,10 +40,10 @@ def format_query(question: str) -> str:
     return f"task: search result | query: {question}"
 
 
-def post_json(payload: dict[str, object]) -> bytes:
+def post_json(payload: dict[str, object], url: str = URL) -> bytes:
     """Send one request, retrying failures that may be temporary."""
     request = Request(
-        URL,
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
