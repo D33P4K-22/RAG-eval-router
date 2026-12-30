@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: SecretStr = Field(min_length=1)
+    redis_url: SecretStr | None = None
 
 
 @lru_cache
