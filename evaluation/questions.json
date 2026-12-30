@@ -1,0 +1,212 @@
+[
+  {
+    "id": "q01",
+    "question": "How do I create a virtual environment?",
+    "source": "venv.rst",
+    "evidence": "python -m venv tutorial-env",
+    "kind": "direct"
+  },
+  {
+    "id": "q02",
+    "question": "How do I turn on my venv in Windows?",
+    "source": "venv.rst",
+    "evidence": "tutorial-env\\Scripts\\activate",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q03",
+    "question": "How can I save the list of installed packages so a teammate gets the same ones?",
+    "source": "venv.rst",
+    "evidence": "pip freeze",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q04",
+    "question": "What does enumerate do?",
+    "source": "datastructures.rst",
+    "evidence": "enumerate",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q05",
+    "question": "How do I loop over two lists at the same time?",
+    "source": "datastructures.rst",
+    "evidence": "zip",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q06",
+    "question": "Which collection type removes duplicate items?",
+    "source": "datastructures.rst",
+    "evidence": "duplicate elements",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q07",
+    "question": "Can I change a tuple after making it?",
+    "source": "datastructures.rst",
+    "evidence": "Tuples are :term:`immutable`",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q08",
+    "question": "What is a list comprehension?",
+    "source": "datastructures.rst",
+    "evidence": "List comprehensions provide",
+    "kind": "direct"
+  },
+  {
+    "id": "q09",
+    "question": "How can I use a list as a queue efficiently?",
+    "source": "datastructures.rst",
+    "evidence": "collections.deque",
+    "kind": "direct"
+  },
+  {
+    "id": "q10",
+    "question": "What does the range function return?",
+    "source": "controlflow.rst",
+    "evidence": "It generates arithmetic progressions",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q11",
+    "question": "What does the pass statement do?",
+    "source": "controlflow.rst",
+    "evidence": "The :keyword:`pass` statement does nothing",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q12",
+    "question": "Why does a default list argument keep growing between calls?",
+    "source": "controlflow.rst",
+    "evidence": "The default value is evaluated only once",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q13",
+    "question": "How do I write a small anonymous function?",
+    "source": "controlflow.rst",
+    "evidence": "lambda",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q14",
+    "question": "How can a function accept any number of arguments?",
+    "source": "controlflow.rst",
+    "evidence": "arbitrary number of arguments",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q15",
+    "question": "What is a docstring?",
+    "source": "controlflow.rst",
+    "evidence": "documentation string",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q16",
+    "question": "How do I stop my program from crashing when something goes wrong?",
+    "source": "errors.rst",
+    "evidence": "handle selected exceptions",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q17",
+    "question": "How do I raise an exception myself?",
+    "source": "errors.rst",
+    "evidence": "The :keyword:`raise` statement",
+    "kind": "direct"
+  },
+  {
+    "id": "q18",
+    "question": "What is the finally clause for?",
+    "source": "errors.rst",
+    "evidence": ":keyword:`finally` clause",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q19",
+    "question": "How do I define my own error type?",
+    "source": "errors.rst",
+    "evidence": "User-defined Exceptions",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q20",
+    "question": "What does if __name__ == '__main__' mean?",
+    "source": "modules.rst",
+    "evidence": "__name__ == \"__main__\"",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q21",
+    "question": "Where does Python look for a module I import?",
+    "source": "modules.rst",
+    "evidence": "sys.path",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q22",
+    "question": "What is the dir function used for?",
+    "source": "modules.rst",
+    "evidence": "dir()",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q23",
+    "question": "What makes a folder a package?",
+    "source": "modules.rst",
+    "evidence": ":file:`__init__.py` files are required",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q24",
+    "question": "How do I put variables inside a string with f-strings?",
+    "source": "inputoutput.rst",
+    "evidence": "f-string",
+    "kind": "direct"
+  },
+  {
+    "id": "q25",
+    "question": "How do I open a file so that it closes automatically?",
+    "source": "inputoutput.rst",
+    "evidence": "with open(",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q26",
+    "question": "How do I save Python data as JSON?",
+    "source": "inputoutput.rst",
+    "evidence": "json.dumps",
+    "kind": "direct"
+  },
+  {
+    "id": "q27",
+    "question": "What is the self argument in a method?",
+    "source": "classes.rst",
+    "evidence": "first argument of a method is called",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q28",
+    "question": "What does __init__ do in a class?",
+    "source": "classes.rst",
+    "evidence": "method, class instantiation",
+    "kind": "exact-term"
+  },
+  {
+    "id": "q29",
+    "question": "How can one class reuse the behaviour of another?",
+    "source": "classes.rst",
+    "evidence": "syntax for a derived class definition",
+    "kind": "paraphrase"
+  },
+  {
+    "id": "q30",
+    "question": "How do I write a function that produces values one at a time with yield?",
+    "source": "classes.rst",
+    "evidence": "use the :keyword:`yield` statement",
+    "kind": "direct"
+  }
+]
