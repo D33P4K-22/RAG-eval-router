@@ -9,8 +9,8 @@ from app.rag.embedder import EmbeddingError, post_json
 from app.rag.retriever import SearchResult, search
 
 MODEL = "gemini-3.5-flash-lite"
-URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
-MAX_OUTPUT_TOKENS = 1024
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+MAX_OUTPUT_TOKENS = 2048
 SYSTEM_PROMPT = (
     "You answer questions about Python using only the numbered sources provided. "
     "Cite the sources you use, like [1]. "
@@ -62,10 +62,11 @@ def build_prompt(question: str, sources: list[SearchResult]) -> str:
     return "SOURCES:\n\n" + "\n\n".join(blocks) + f"\n\nQUESTION: {question}"
 
 
-def generate(question: str) -> Answer:
-    """Retrieve chunks, then ask the model to answer from them."""
+def answer_from(
+    question: str, sources: list[SearchResult], model: str = MODEL
+) -> Answer:
+    """Ask one model to answer from chunks that were already retrieved."""
     started = time.perf_counter()
-    sources = search(question)
     payload: dict[str, object] = {
         "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
         "contents": [
@@ -73,7 +74,8 @@ def generate(question: str) -> Answer:
         ],
         "generationConfig": {"maxOutputTokens": MAX_OUTPUT_TOKENS},
     }
-    response = GenerateResponse.model_validate_json(post_json(payload, URL))
+    url = f"{BASE_URL}/{model}:generateContent"
+    response = GenerateResponse.model_validate_json(post_json(payload, url))
     candidate = response.candidates[0]
     text = "".join(p.text for p in candidate.content.parts if not p.thought).strip()
     if candidate.finishReason != "STOP" or not text:
@@ -82,11 +84,19 @@ def generate(question: str) -> Answer:
     return Answer(
         text=text,
         sources=sources,
-        model=MODEL,
+        model=model,
         input_tokens=usage.promptTokenCount,
         output_tokens=usage.candidatesTokenCount + usage.thoughtsTokenCount,
         latency_seconds=time.perf_counter() - started,
     )
+
+
+def generate(question: str) -> Answer:
+    """Baseline: retrieve chunks, then answer with the default model."""
+    started = time.perf_counter()
+    answer = answer_from(question, search(question))
+    answer.latency_seconds = time.perf_counter() - started
+    return answer
 
 
 def main() -> int:
