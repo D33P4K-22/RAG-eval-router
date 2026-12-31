@@ -2,7 +2,7 @@
 
 A retrieval-augmented question answering system over the official Python tutorial. It cites its sources, caches answers by meaning, routes each question to a cheap or strong model, and measures its own quality.
 
-**Status:** working project with a Streamlit demo.
+**Live demo:** https://rag-eval-router.streamlit.app/
 
 ## How a question is answered
 
