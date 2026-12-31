@@ -10,6 +10,7 @@ from pydantic import BaseModel, ValidationError
 from qdrant_client import QdrantClient
 
 from app.cache import CacheEntry, SemanticCache, connect
+from app.demo import get_demo_settings
 from app.rag.embedder import EmbeddingError, embed_texts, format_query
 from app.rag.generator import REFUSAL, answer_from
 from app.rag.retriever import SearchResult
@@ -67,12 +68,14 @@ def run_pipeline(question: str) -> PipelineResult:
         )
 
     decision = route(question)
+    # The public demo never spends the small strong-model quota.
+    model = CHEAP_MODEL if get_demo_settings().demo_mode else decision.model
     sources = retrieve(query_vector)
     fallback = False
     try:
-        answer = answer_from(question, sources, decision.model)
+        answer = answer_from(question, sources, model)
     except (EmbeddingError, ValidationError, ValueError) as error:
-        if decision.model == CHEAP_MODEL:
+        if model == CHEAP_MODEL:
             raise
         logger.warning("Strong model failed, using the cheap one: %s", error)
         answer = answer_from(question, sources, CHEAP_MODEL)
