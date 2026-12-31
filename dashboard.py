@@ -73,7 +73,7 @@ def show_answer(result: PipelineResult) -> None:
         st.caption("The router chose the strong tier. This public demo answers "
                    "with the cheap model to protect its free quota.")
     if result.fallback:
-        st.warning("The strong model failed, so the cheap model answered.")
+        st.warning("The first-choice model failed, so a backup model answered.")
     chunks = chunk_lookup()
     for number, chunk_id in enumerate(result.source_ids, start=1):
         chunk = chunks.get(chunk_id)

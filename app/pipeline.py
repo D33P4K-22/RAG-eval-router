@@ -20,6 +20,9 @@ from app.tracking import log_request
 
 logger = logging.getLogger(__name__)
 
+# A second cheap model with its own daily quota, used when the others fail.
+BACKUP_MODEL = "gemini-3.1-flash-lite"
+
 
 class PipelineResult(BaseModel):
     answer: str
@@ -71,15 +74,17 @@ def run_pipeline(question: str) -> PipelineResult:
     # The public demo never spends the small strong-model quota.
     model = CHEAP_MODEL if get_demo_settings().demo_mode else decision.model
     sources = retrieve(query_vector)
-    fallback = False
-    try:
-        answer = answer_from(question, sources, model)
-    except (EmbeddingError, ValidationError, ValueError) as error:
-        if model == CHEAP_MODEL:
-            raise
-        logger.warning("Strong model failed, using the cheap one: %s", error)
-        answer = answer_from(question, sources, CHEAP_MODEL)
-        fallback = True
+    # Try each model once, in order; dict.fromkeys drops repeats.
+    chain = list(dict.fromkeys([model, CHEAP_MODEL, BACKUP_MODEL]))
+    for position, candidate in enumerate(chain):
+        try:
+            answer = answer_from(question, sources, candidate)
+            break
+        except (EmbeddingError, ValidationError, ValueError) as error:
+            if position == len(chain) - 1:
+                raise
+            logger.warning("%s failed, trying the next model: %s", candidate, error)
+    fallback = position > 0
 
     source_ids = [result.chunk.chunk_id for result in sources]
     # A refusal may mean search missed; don't keep serving it from the cache.
