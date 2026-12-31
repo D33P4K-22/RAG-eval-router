@@ -11,7 +11,7 @@ from qdrant_client import QdrantClient
 
 from app.cache import CacheEntry, SemanticCache, connect
 from app.rag.embedder import EmbeddingError, embed_texts, format_query
-from app.rag.generator import answer_from
+from app.rag.generator import REFUSAL, answer_from
 from app.rag.retriever import SearchResult
 from app.rag.vector_store import QDRANT_DIR, ensure_collection, search_collection
 from app.router import CHEAP_MODEL, route
@@ -79,7 +79,8 @@ def run_pipeline(question: str) -> PipelineResult:
         fallback = True
 
     source_ids = [result.chunk.chunk_id for result in sources]
-    if cache:
+    # A refusal may mean search missed; don't keep serving it from the cache.
+    if cache and REFUSAL not in answer.text:
         cache.store(
             CacheEntry(
                 question=question,
