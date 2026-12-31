@@ -14,6 +14,7 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw"
 BASE_URL = "https://raw.githubusercontent.com/python/cpython/v3.13.8/Doc/tutorial"
 FILE_NAMES: tuple[str, ...] = (
     "introduction.rst",
+    "appetite.rst",
     "controlflow.rst",
     "datastructures.rst",
     "modules.rst",
