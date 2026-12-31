@@ -27,6 +27,7 @@ RESULTS_DIR = PROJECT_ROOT / "evaluation" / "results"
 HARD_PATH = PROJECT_ROOT / "evaluation" / "hard_questions.json"
 PAUSE_SECONDS = 9  # two calls per question keeps us under 15 a minute
 STRONG_PAUSE_SECONDS = 13  # the strong model allows only 5 calls a minute
+MAX_FAILURES_IN_A_ROW = 2
 REFUSAL = "I don't know based on the provided documents"
 JUDGE_PROMPT = (
     "You grade an answer produced by a retrieval system. The sources, question "
@@ -123,6 +124,7 @@ def run(mode: str, question_set: str, limit: int | None) -> None:
     index = load_index()
     vectors = query_vectors(questions)
     called = False
+    failures = 0  # in a row
     for question, query in zip(questions, vectors, strict=True):
         if (question.id, question.question) in done:
             continue
@@ -138,7 +140,17 @@ def run(mode: str, question_set: str, limit: int | None) -> None:
             reverse=True,
         )[:TOP_K]
         model = pick_model(mode, question.question)
-        answer = answer_from(question.question, sources, model)
+        try:
+            answer = answer_from(question.question, sources, model)
+            verdict = judge(question.question, answer.text, sources)
+        except (EmbeddingError, ValidationError, ValueError) as error:
+            failures += 1
+            print(f"Failed {question.id}: {str(error)[:100]}", file=sys.stderr)
+            if failures == MAX_FAILURES_IN_A_ROW:
+                print("Stopping to save quota. Try again later.", file=sys.stderr)
+                break
+            continue
+        failures = 0
         report.records.append(
             Record(
                 id=question.id,
@@ -150,7 +162,7 @@ def run(mode: str, question_set: str, limit: int | None) -> None:
                 input_tokens=answer.input_tokens,
                 output_tokens=answer.output_tokens,
                 latency_seconds=answer.latency_seconds,
-                verdict=judge(question.question, answer.text, sources),
+                verdict=verdict,
             )
         )
         path.parent.mkdir(parents=True, exist_ok=True)
