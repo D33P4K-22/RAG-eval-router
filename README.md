@@ -2,7 +2,7 @@
 
 A retrieval-augmented question answering system over the official Python tutorial. It cites its sources, caches answers by meaning, routes each question to a cheap or strong model, and measures its own quality.
 
-**Status:** runs locally. Public deployment and the cheap-vs-strong comparison are still in progress.
+**Status:** working project with a Streamlit demo.
 
 ## How a question is answered
 
@@ -37,6 +37,19 @@ Hybrid search did not beat vector search on this set, so the app uses vector sea
 
 Scores come from an LLM judge. A sanity check showed it catches a made-up answer and an off-topic one.
 
+### Cheap vs strong model (8 harder questions)
+
+| Model | Faithfulness | Relevance | Avg output tokens | Avg latency |
+|---|---|---|---|---|
+| gemini-3.5-flash-lite | 5.00 / 5 | 5.00 / 5 | 132 | 8.66 s |
+| gemini-3.8-flash | 5.00 / 5 | 5.00 / 5 | 610 | 15.43 s |
+
+The judge could not tell the two apart, while the strong model wrote about 4.6 times as many tokens and took longer. With 8 questions and every score at the maximum, this shows **no measurable gain**, not that the models are equal. The runs were on different days, so treat latency as indicative.
+
+### Unanswerable questions
+
+All 12 questions the documents cannot answer (off-topic, missing topics, a false premise, an instruction to ignore the sources) were refused.
+
 ### Cache and latency (scripted traffic)
 
 | | Requests | Median latency | Answer-model tokens |
@@ -55,7 +68,8 @@ Cache misses were far slower than the model alone. Timing the database step show
 - **Measure before adopting:** hybrid search was built, benchmarked and left out.
 - **Strict cache threshold (0.95):** similar wording can mean something different.
 - **Refusals are not cached:** a refusal can be a search miss, and caching would repeat it.
-- **Fail safe:** if the strong model fails, the cheap one answers. A broken cache never blocks a request.
+- **Fail safe:** if a model fails, a cheaper or backup model is tried (the backup is not yet evaluated). A broken cache never blocks a request.
+- **Protected demo:** the public site uses cheap models only and has a daily question limit.
 - **Explainable routing:** simple rules that return the reasons for each decision.
 
 ## Known limitations
@@ -63,7 +77,8 @@ Cache misses were far slower than the model alone. Timing the database step show
 - The test sets are small, and the questions were written with an AI assistant from the same documents.
 - The judge is the same model that writes the cheap answers, which may bias scores.
 - Known search miss: "How do I pass a dictionary as keyword arguments?" does not retrieve the *Unpacking Argument Lists* passage.
-- The strong model (free tier) has timed out or been unavailable, so only 2 of 8 hard questions have answers from both models. No conclusion yet.
+- The strong model (free tier) has at times timed out or been unavailable.
+- Judge scores hit the maximum on both sets, so the evaluation is too easy to separate good from better.
 - The router misses some hard questions, such as bug-fix requests.
 - Local Qdrant allows one client at a time, so the API handles requests one by one.
 

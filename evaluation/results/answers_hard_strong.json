@@ -1,0 +1,174 @@
+{
+  "mode": "strong",
+  "judge_model": "gemini-3.5-flash-lite",
+  "records": [
+    {
+      "id": "h01",
+      "question": "Why does a default list argument keep its old values between calls, and how do I avoid that?",
+      "model": "gemini-3.8-flash",
+      "answer": "A default list argument keeps its old values because the default value is evaluated only once, at the point of function definition in the defining scope [1, 2]. When the default is a mutable object like a list, that same object is shared across subsequent calls [1].\n\nTo avoid this behavior so the default is not shared between calls, you can set the default argument to `None` and create a new list inside the function [1]:\n\n```python\ndef f(a, L=None):\n    if L is None:\n        L = []\n    L.append(a)\n    return L\n```\n[1]",
+      "source_ids": [
+        "controlflow:20",
+        "controlflow:19",
+        "controlflow:17",
+        "classes:2"
+      ],
+      "refused": false,
+      "input_tokens": 1034,
+      "output_tokens": 450,
+      "latency_seconds": 9.85270849999506,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately explains why default list arguments retain their values (they are evaluated once and shared because lists are mutable) and provides the exact code solution mentioned in the source to avoid this behavior."
+      }
+    },
+    {
+      "id": "h02",
+      "question": "What is the difference between a list and a tuple, and when should I use each?",
+      "model": "gemini-3.8-flash",
+      "answer": "Based on the provided documents, the differences between a list and a tuple, along with when to use each, include:\n\n* **Mutability:** \n  * **Tuples** are immutable; their individual items cannot be reassigned or changed, though they can contain mutable objects [1, 2].\n  * **Lists** are mutable; their content can be changed (for example, by assigning to specific items or adding new items with `.append()`) [1, 2, 3].\n\n* **Homogeneity of Elements:** \n  * **Tuples** usually contain a heterogeneous sequence of elements (items of different types) [2].\n  * **Lists** usually contain a homogeneous sequence of elements (all items having the same type), although they might contain items of different types [2, 3].\n\n* **Access Method and Purpose / When to Use:**\n  * **Use a tuple** when you need an immutable sequence, often for heterogeneous data where elements are accessed via unpacking, indexing, or by attribute (such as in `namedtuples`) [1, 2].\n  * **Use a list** when you need a mutable sequence that can be modified, often for homogeneous data where elements are typically accessed by iterating over the list [2, 3].\n\n* **Syntax:**\n  * **Tuples** consist of values separated by commas (on output they are enclosed in parentheses, an empty tuple is `()`, and a single-item tuple requires a trailing comma like `'hello',`) [1, 2].\n  * **Lists** are written as comma-separated values between square brackets `[...]` [3].",
+      "source_ids": [
+        "datastructures:12",
+        "datastructures:13",
+        "introduction:10",
+        "classes:16"
+      ],
+      "refused": false,
+      "input_tokens": 1756,
+      "output_tokens": 1013,
+      "latency_seconds": 29.44002029999683,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and comprehensively details the differences between lists and tuples and when to use each, based strictly on the provided sources."
+      }
+    },
+    {
+      "id": "h03",
+      "question": "Why is a list a poor choice for a queue, and what should I use instead?",
+      "model": "gemini-3.8-flash",
+      "answer": "A list is a poor choice for a queue because it is not efficient for this purpose: while appends and pops from the end of a list are fast, performing inserts or pops from the beginning of a list is slow because all other elements must be shifted by one [1]. \n\nInstead, you should use `collections.deque`, which was designed to have fast appends and pops from both ends [1].",
+      "source_ids": [
+        "datastructures:5",
+        "datastructures:4",
+        "introduction:10",
+        "datastructures:1"
+      ],
+      "refused": false,
+      "input_tokens": 1542,
+      "output_tokens": 236,
+      "latency_seconds": 4.345767599996179,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately and completely addresses both parts of the question based directly on the provided sources."
+      }
+    },
+    {
+      "id": "h04",
+      "question": "Compare class variables and instance variables. Why can a shared list cause bugs?",
+      "model": "gemini-3.8-flash",
+      "answer": "Based on the provided documents:\n\n### Comparison between Class and Instance Variables\n* **Class variables** are shared by all instances of the class and are used for attributes and methods common to every instance [1]. \n* **Instance variables** hold data unique to each individual instance [1].\n* If an attribute name exists in both an instance and a class, attribute lookup prioritizes the instance [4].\n\n### Why a Shared List Can Cause Bugs\nA list is a mutable object. If a list is defined as a class variable, only a single list is created and shared across every instance of the class [1]. Because of this:\n* Any modification to the list made by one instance (such as appending an item) affects the single shared list [1].\n* This leads to unexpected side effects where changes made through one instance become visible to all other instances [1].\n\nTo avoid this, a list should be defined as an instance variable inside `__init__`, which creates a new, independent empty list for each instance [2].",
+      "source_ids": [
+        "classes:16",
+        "classes:17",
+        "classes:25",
+        "classes:18"
+      ],
+      "refused": false,
+      "input_tokens": 1272,
+      "output_tokens": 689,
+      "latency_seconds": 14.33082750000176,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately compares class and instance variables using the provided sources and clearly explains why a shared list (as a mutable class variable) can cause bugs, supported directly by the text."
+      }
+    },
+    {
+      "id": "h05",
+      "question": "If a finally clause contains a return statement, what happens to an exception raised in the try block, and why?",
+      "model": "gemini-3.8-flash",
+      "answer": "Based on the provided documents, if a `finally` clause executes a `return` statement, exceptions raised in the `try` block are not re-raised [2]. The provided sources state this rule directly [2] but do not provide an additional underlying explanation for why this happens.",
+      "source_ids": [
+        "errors:14",
+        "errors:13",
+        "errors:15",
+        "errors:8"
+      ],
+      "refused": false,
+      "input_tokens": 1140,
+      "output_tokens": 323,
+      "latency_seconds": 16.007526799978223,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately states what happens to an exception based on the sources (they are not re-raised if the finally clause executes a return statement) and correctly notes that the sources do not provide a further underlying explanation for why."
+      }
+    },
+    {
+      "id": "h06",
+      "question": "Why might from package import * not import all the submodules, and how can a package author control it?",
+      "model": "gemini-3.8-flash",
+      "answer": "Based on the provided documents:\n\n### Why `from package import *` might not import all submodules\n* **Performance and side-effects:** Automatically scanning the filesystem to find and import all submodules could take a long time, and importing submodules might cause unwanted side-effects that should only occur when explicitly imported [1].\n* **`__all__` is not defined:** If `__all__` is omitted, the statement does not import all submodules; it only imports whatever names are defined in the package, names/submodules explicitly loaded by `__init__.py`, and submodules explicitly loaded by previous import statements [2].\n* **Name shadowing:** A submodule listed in `__all__` might not be imported if it is shadowed by a locally defined name (such as a function) within the `__init__.py` file [2].\n\n### How a package author can control it\n* **Defining `__all__`:** The package author can define a list named `__all__` in the package's `__init__.py` file [1, 4]. This list is treated as an explicit index of module names that should be imported when `from package import *` is executed [1].\n* **Choosing not to support it:** Authors can choose not to define `__all__` or support `import *` if they do not see a use for importing `*` from their package [1].",
+      "source_ids": [
+        "modules:18",
+        "modules:19",
+        "modules:20",
+        "modules:16"
+      ],
+      "refused": false,
+      "input_tokens": 1250,
+      "output_tokens": 613,
+      "latency_seconds": 16.556813800008968,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer is completely faithful to the provided sources and directly answers the question by explaining both why submodules might not be imported (performance/side-effects, missing __all__, and name shadowing) and how package authors can control it (defining __all__ or choosing not to support it)."
+      }
+    },
+    {
+      "id": "h07",
+      "question": "How does Python decide which scope a name belongs to, and what is the difference between global and nonlocal?",
+      "model": "gemini-3.8-flash",
+      "answer": "Based on the provided documents:\n\n### How Python Decides Which Scope a Name Belongs To\n* **Textual determination:** Scopes are determined textually (statically); for example, local variables are determined statically, and the global scope of a function is that module’s namespace regardless of where or by what alias the function is called [2].\n* **Default assignments:** If no `global` or `nonlocal` statement is in effect, all operations that introduce new names or assign to names go into the innermost (local) scope [1, 2]. Outside of functions, the local scope references the module's global namespace, while class definitions place another namespace in the local scope [1].\n* **Name resolution/lookup:** When searching for an unqualified name reference at runtime, Python searches through nested scopes in this order [1, 3]:\n  1. **Innermost scope** (searched first), which contains local names [1].\n  2. **Enclosing functions' scopes** (searched from the nearest enclosing scope outward), which contain non-local, non-global names [1].\n  3. **Next-to-last scope**, which contains the current module's global names [1].\n  4. **Outermost scope** (searched last), which contains built-in names [1].\n\n---\n\n### Difference Between `global` and `nonlocal`\n* **`global`:** \n  * Indicates that particular variables live in the global scope (the module-level namespace) and should be rebound there [2, 4].\n  * When a variable is declared `global`, all references and assignments bypass outer enclosing function scopes and go directly to the module's global namespace [1].\n* **`nonlocal`:** \n  * Indicates that particular variables live in an enclosing function's scope and should be rebound there [2].\n  * Used to rebind variables found outside the innermost scope; without a `nonlocal` declaration, outer variables are read-only, and attempting to assign to them simply creates a new local variable in the innermost scope, leaving the outer variable unchanged [1, 4].",
+      "source_ids": [
+        "classes:6",
+        "classes:7",
+        "classes:5",
+        "classes:8"
+      ],
+      "refused": false,
+      "input_tokens": 1272,
+      "output_tokens": 964,
+      "latency_seconds": 25.562280299986014,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer provides a completely accurate and comprehensive response based directly on the provided sources, detailing both how Python determines scopes and the differences between global and nonlocal statements."
+      }
+    },
+    {
+      "id": "h08",
+      "question": "Why should I avoid modifying a dictionary while looping over it, and what are two safe alternatives?",
+      "model": "gemini-3.8-flash",
+      "answer": "Modifying a collection while iterating over it can be tricky to get right [4]. \n\nInstead, it is usually more straightforward to use one of two safe alternatives:\n1. **Loop over a copy of the collection** (for example, by calling `.copy()` on the dictionary, such as `for user, status in users.copy().items():`) [4].\n2. **Create a new collection** (for example, creating a new dictionary and populating it during the loop) [4].",
+      "source_ids": [
+        "datastructures:18",
+        "datastructures:21",
+        "datastructures:20",
+        "controlflow:2"
+      ],
+      "refused": false,
+      "input_tokens": 1802,
+      "output_tokens": 593,
+      "latency_seconds": 7.349379699997371,
+      "verdict": {
+        "faithfulness": 5,
+        "relevance": 5,
+        "reason": "The answer accurately states why modifying a collection while iterating over it is tricky based on the text, and correctly provides the two safe alternatives mentioned in the sources (looping over a copy and creating a new collection) with supporting examples."
+      }
+    }
+  ]
+}
