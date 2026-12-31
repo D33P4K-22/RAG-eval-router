@@ -1,5 +1,6 @@
 """Store and search chunk vectors with Qdrant in local mode."""
 
+import hashlib
 import sys
 
 from pydantic import ValidationError
@@ -33,6 +34,31 @@ def build_collection(client: QdrantClient) -> int:
     return client.count(COLLECTION).count
 
 
+def index_signature(index: list[tuple[Chunk, list[float]]]) -> str:
+    """A short fingerprint that changes when any chunk or vector changes."""
+    digest = hashlib.sha256()
+    for chunk, vector in index:
+        digest.update(chunk.model_dump_json().encode("utf-8"))
+        digest.update(repr(vector).encode("utf-8"))
+    return digest.hexdigest()
+
+
+def ensure_collection(client: QdrantClient) -> int:
+    """Reuse the saved collection; rebuild only if it is missing or out of date."""
+    marker = QDRANT_DIR.parent / "qdrant_signature.txt"
+    signature = index_signature(load_index())
+    if (
+        client.collection_exists(COLLECTION)
+        and marker.exists()
+        and marker.read_text(encoding="utf-8") == signature
+    ):
+        return client.count(COLLECTION).count
+    marker.unlink(missing_ok=True)  # an interrupted rebuild must run again
+    count = build_collection(client)
+    marker.write_text(signature, encoding="utf-8")
+    return count
+
+
 def search_collection(
     client: QdrantClient, query_vector: list[float], top_k: int = TOP_K
 ) -> list[SearchResult]:
@@ -54,7 +80,7 @@ def main() -> int:
     client: QdrantClient | None = None
     try:
         client = QdrantClient(path=str(QDRANT_DIR))
-        print(f"Points in Qdrant: {build_collection(client)}")
+        print(f"Points in Qdrant: {ensure_collection(client)}")
         query_vector = embed_texts([format_query(question)])[0]
         results = search_collection(client, query_vector)
     except (

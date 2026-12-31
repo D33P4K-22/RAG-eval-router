@@ -13,7 +13,7 @@ from app.cache import CacheEntry, SemanticCache, connect
 from app.rag.embedder import EmbeddingError, embed_texts, format_query
 from app.rag.generator import answer_from
 from app.rag.retriever import SearchResult
-from app.rag.vector_store import QDRANT_DIR, build_collection, search_collection
+from app.rag.vector_store import QDRANT_DIR, ensure_collection, search_collection
 from app.router import CHEAP_MODEL, route
 from app.tracking import log_request
 
@@ -44,7 +44,7 @@ def open_cache() -> SemanticCache | None:
 def retrieve(query_vector: list[float]) -> list[SearchResult]:
     client = QdrantClient(path=str(QDRANT_DIR))
     try:
-        build_collection(client)
+        ensure_collection(client)
         return search_collection(client, query_vector)
     finally:
         client.close()
