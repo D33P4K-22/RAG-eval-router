@@ -19,13 +19,13 @@ Every answered request is logged to SQLite with its model, tokens and latency.
 
 ## Measured results
 
-### Retrieval (30 questions, top 4)
+### Retrieval (30 questions, 188 passages, top 4)
 
 | Method | hit@1 | hit@4 | recall@4 | MRR |
 |---|---|---|---|---|
 | Vector | 0.80 | 1.00 | 0.96 | 0.89 |
 | BM25 | 0.47 | 0.83 | 0.78 | 0.64 |
-| Hybrid (RRF) | 0.80 | 1.00 | 0.92 | 0.87 |
+| Hybrid (RRF) | 0.80 | 1.00 | 0.93 | 0.87 |
 
 Hybrid search did not beat vector search on this set, so the app uses vector search.
 
