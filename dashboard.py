@@ -2,6 +2,7 @@
 
 import json
 import logging
+import os
 import sqlite3
 from collections.abc import Callable
 from contextlib import closing
@@ -12,6 +13,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 import ui
+from app.demo import get_demo_settings, within_daily_limit
 from app.pipeline import PipelineResult, ask
 from app.rag.chunker import Chunk, load_chunks
 from app.rag.embedder import EmbeddingError
@@ -19,6 +21,13 @@ from app.router import route
 from app.tracking import DB_PATH
 from evaluation.answers import RESULTS_DIR, Record, Report
 from evaluation.retrieval import RESULTS_PATH
+
+# Streamlit Cloud keeps keys in "secrets"; our code reads environment variables.
+try:
+    for name, value in st.secrets.items():
+        os.environ.setdefault(name, str(value))
+except FileNotFoundError:
+    pass  # running locally, where .env is used instead
 
 MAX_QUESTIONS = 10  # per browser session, to protect the API quota
 
@@ -58,6 +67,9 @@ def show_answer(result: PipelineResult) -> None:
     tokens_in.metric("Input tokens", result.input_tokens)
     tokens_out.metric("Output tokens", result.output_tokens)
     seconds.metric("Seconds", f"{result.latency_seconds:.2f}")
+    if result.tier == "strong" and get_demo_settings().demo_mode:
+        st.caption("The router chose the strong tier. This public demo answers "
+                   "with the cheap model to protect its free quota.")
     if result.fallback:
         st.warning("The strong model failed, so the cheap model answered.")
     chunks = chunk_lookup()
@@ -89,6 +101,10 @@ def show_ask() -> None:
         st.session_state["used"] = used + 1
         counter.caption(f"{used + 1} of {MAX_QUESTIONS} questions used in this session.")
         st.session_state.pop("result", None)
+        if not within_daily_limit():
+            st.warning("The public demo can't take more questions right now. "
+                       "Please try again tomorrow.")
+            return
         try:
             with st.spinner("Searching the documents..."), pipeline_lock():
                 st.session_state["result"] = (question, ask(question))
