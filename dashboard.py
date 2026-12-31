@@ -1,16 +1,115 @@
-"""Read-only dashboard over saved evaluation results and the request log."""
+"""Product page with a live demo, evaluation results and the request log."""
 
 import json
+import logging
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
+from threading import Lock
 
 import pandas as pd
 import streamlit as st
 from pydantic import ValidationError
 
+import ui
+from app.pipeline import PipelineResult, ask
+from app.rag.chunker import Chunk, load_chunks
+from app.rag.embedder import EmbeddingError
+from app.router import route
 from app.tracking import DB_PATH
 from evaluation.answers import RESULTS_DIR, Record, Report
 from evaluation.retrieval import RESULTS_PATH
+
+MAX_QUESTIONS = 10  # per browser session, to protect the API quota
+
+
+@st.cache_resource
+def pipeline_lock() -> Lock:
+    """One lock shared by all visitors: local Qdrant allows one client at a time."""
+    return Lock()
+
+
+EXAMPLES = [
+    "How do I create a virtual environment?",
+    "What is the difference between a list and a tuple?",
+    "Why does a default list argument keep its values between calls?",
+]
+
+
+def use_example(text: str) -> None:
+    st.session_state["question"] = text
+
+
+def show_answer(result: PipelineResult) -> None:
+    miss = not result.cache_hit
+    ui.trace(
+        [
+            ("Embed", True),
+            ("Cache hit" if result.cache_hit else "Cache miss", True),
+            (f"Route: {result.tier}" if result.tier else "Route skipped", miss),
+            ("Retrieve", miss),
+            ("Generate", miss),
+        ]
+    )
+    with st.container(border=True):
+        st.markdown(result.answer)
+    model, tokens_in, tokens_out, seconds = st.columns([2, 1, 1, 1])
+    model.metric("Model", result.model or "none (cache)")
+    tokens_in.metric("Input tokens", result.input_tokens)
+    tokens_out.metric("Output tokens", result.output_tokens)
+    seconds.metric("Seconds", f"{result.latency_seconds:.2f}")
+    if result.fallback:
+        st.warning("The strong model failed, so the cheap model answered.")
+    chunks = chunk_lookup()
+    for number, chunk_id in enumerate(result.source_ids, start=1):
+        chunk = chunks.get(chunk_id)
+        with st.expander(f"[{number}] {chunk.heading if chunk else chunk_id}"):
+            st.text(chunk.text if chunk else "Source text not available.")
+
+
+def show_ask() -> None:
+    ui.section("demo", "Live demo", "Ask the Python tutorial")
+    st.caption("Pick an example or write your own, then press Ask.")
+    for column, text in zip(st.columns(len(EXAMPLES)), EXAMPLES, strict=True):
+        column.button(text, on_click=use_example, args=(text,), width="stretch")
+
+    used = st.session_state.get("used", 0)
+    question = st.text_input("Your question", key="question", max_chars=500).strip()
+    if question:  # the router is plain rules, so this preview costs nothing
+        decision = route(question)
+        st.caption(
+            f"Router preview: **{decision.tier}** model "
+            f"({'; '.join(decision.reasons)})"
+        )
+    submitted = st.button("Ask", type="primary", disabled=used >= MAX_QUESTIONS)
+    counter = st.empty()
+    counter.caption(f"{used} of {MAX_QUESTIONS} questions used in this session.")
+
+    if submitted and question and used < MAX_QUESTIONS:
+        st.session_state["used"] = used + 1
+        counter.caption(f"{used + 1} of {MAX_QUESTIONS} questions used in this session.")
+        st.session_state.pop("result", None)
+        try:
+            with st.spinner("Searching the documents..."), pipeline_lock():
+                st.session_state["result"] = (question, ask(question))
+        except (EmbeddingError, LookupError, RuntimeError, OSError, ValueError):
+            logging.exception("Could not answer the question")
+            st.error("Could not answer that right now. Please try again later.")
+            return
+        st.rerun()  # redraw so the counter is up to date
+
+    if "result" in st.session_state:
+        asked, result = st.session_state["result"]
+        st.subheader("Answer", anchor=False)
+        st.text(asked)
+        show_answer(result)
+
+
+def chunk_lookup() -> dict[str, Chunk]:
+    try:
+        return {chunk.chunk_id: chunk for chunk in load_chunks()}
+    except (LookupError, OSError, ValueError):
+        return {}
 
 
 def load_records(name: str) -> dict[str, Record]:
@@ -34,18 +133,18 @@ def summarise(records: list[Record]) -> dict[str, float]:
 
 
 def show_retrieval() -> None:
-    st.header("Retrieval benchmark")
+    st.caption("Share of test questions where search found the right passage. Higher is better.")
     if not RESULTS_PATH.exists():
         st.info("No retrieval results yet.")
         return
     summary = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))["summary"]
     table = pd.DataFrame(summary).T
     st.dataframe(table.style.format("{:.2f}"))
-    st.bar_chart(table, stack=False)
+    st.bar_chart(table.T, stack=False, color=["#F2A93B", "#4FD1A5", "#7C9CF5"][: len(table)])
 
 
 def show_answers() -> None:
-    st.header("Answer quality (LLM judge, 1 to 5)")
+    st.caption("Scored 1 to 5 by an LLM judge.")
     easy = load_records("answers_baseline")
     if easy:
         st.subheader("Easy set, cheap model")
@@ -74,7 +173,7 @@ def show_answers() -> None:
 
 
 def show_requests() -> None:
-    st.header("Request log")
+    st.caption("Totals for this machine. Question text is never shown.")
     if not DB_PATH.exists():
         st.info("No requests logged on this machine.")
         return
@@ -95,13 +194,49 @@ def show_requests() -> None:
         "Avg seconds, miss",
         f"{log.loc[~hits, 'latency_seconds'].mean():.2f}" if (~hits).any() else "-",
     )
-    st.dataframe(log, hide_index=True)
+    st.dataframe(log.drop(columns=["question"]).head(20), hide_index=True)
 
 
-st.set_page_config(page_title="RAG Eval Router", layout="wide")
-st.title("RAG Evaluation and Cost-Routing Dashboard")
-for section in (show_retrieval, show_answers, show_requests):
+def headline_stats() -> list[tuple[str, str]]:
+    """Numbers for the top of the page, all read from real files."""
+    items: list[tuple[str, str]] = []
+    chunks = chunk_lookup()
+    if chunks:
+        items.append((str(len(chunks)), "searchable passages"))
+    if RESULTS_PATH.exists():
+        results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+        vector = results["summary"]["vector"]
+        items.append((f"{vector['hit_at_4']:.0%}", "questions with a right passage in the top 4"))
+    easy = load_records("answers_baseline")
+    if easy:
+        score = summarise(list(easy.values()))["faithfulness"]
+        items.append((f"{score:.2f}/5", f"judged faithfulness on {len(easy)} easy questions"))
+    return items
+
+
+def safely(part: Callable[[], None]) -> None:
     try:
-        section()
+        part()
     except (ValidationError, ValueError, KeyError, sqlite3.Error, OSError) as error:
-        st.error(f"Could not load this section: {error}")
+        logging.exception("A section failed to load")
+        st.error(f"Could not load this section ({type(error).__name__}).")
+
+
+st.set_page_config(page_title="RAG Eval Router", page_icon="🔎", layout="wide")
+ui.top()
+safely(lambda: ui.stats(headline_stats()))
+
+ui.section("how", "Pipeline", "How a question is answered")
+ui.cards(ui.STEPS)
+
+safely(show_ask)
+
+ui.section("results", "Evidence", "Measured results")
+tabs = st.tabs(["Search quality", "Answer quality", "Request log"])
+for tab, part in zip(tabs, (show_retrieval, show_answers, show_requests), strict=True):
+    with tab:
+        safely(part)
+
+ui.section("engineering", "Trade-offs", "Engineering decisions")
+ui.cards(ui.DECISIONS)
+ui.footer()
