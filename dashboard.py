@@ -10,7 +10,7 @@ from threading import Lock
 
 import pandas as pd
 import streamlit as st
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 import ui
 from app.demo import get_demo_settings, within_daily_limit
@@ -21,6 +21,8 @@ from app.router import route
 from app.tracking import DB_PATH
 from evaluation.answers import RESULTS_DIR, Record, Report
 from evaluation.retrieval import RESULTS_PATH
+from evaluation.robustness import RESULTS_PATH as ROBUSTNESS_PATH
+from evaluation.robustness import Result
 
 # Streamlit Cloud keeps keys in "secrets"; our code reads environment variables.
 try:
@@ -222,11 +224,17 @@ def headline_stats() -> list[tuple[str, str]]:
     if RESULTS_PATH.exists():
         results = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
         vector = results["summary"]["vector"]
-        items.append((f"{vector['hit_at_4']:.0%}", "questions with a right passage in the top 4"))
+        items.append((f"{vector['hit_at_1']:.0%}", "of easy test questions had a right passage ranked first"))
     easy = load_records("answers_baseline")
     if easy:
         score = summarise(list(easy.values()))["faithfulness"]
-        items.append((f"{score:.2f}/5", f"judged faithfulness on {len(easy)} easy questions"))
+        items.append((f"{score:.2f}/5", f"faithfulness on {len(easy)} easy questions, judged by the same model"))
+    if ROBUSTNESS_PATH.exists():
+        results = TypeAdapter(list[Result]).validate_json(
+            ROBUSTNESS_PATH.read_text(encoding="utf-8")
+        )
+        refused = sum(r.refused for r in results)
+        items.append((f"{refused}/{len(results)}", "unanswerable questions refused, not made up"))
     return items
 
 
