@@ -1,0 +1,82 @@
+[
+  {
+    "id": "n01",
+    "question": "Why does my function just print None at the end when I already told it to calculate the total?"
+  },
+  {
+    "id": "n02",
+    "question": "I made a list of groceries, how do I get rid of the third item without messing up the rest?"
+  },
+  {
+    "id": "n03",
+    "question": "I saved a variable inside a def block, why can't I use it outside later?"
+  },
+  {
+    "id": "n04",
+    "question": "How do I look up a value in those curly-bracket things when I'm not even sure the key is in there?"
+  },
+  {
+    "id": "n05",
+    "question": "I tried importing math and also my own file helper.py in the same folder, why does Python say it can't find helper?"
+  },
+  {
+    "id": "n06",
+    "question": "When I open a text file to add a new line at the bottom, it keeps wiping out everything that was already there. What am I doing wrong?"
+  },
+  {
+    "id": "n07",
+    "question": "My program crashes with a KeyError when I loop through a dictionary. How do I make it just skip missing ones instead of dying?"
+  },
+  {
+    "id": "n08",
+    "question": "I copied a list with b = a and changed b, so why did a change too?"
+  },
+  {
+    "id": "n09",
+    "question": "What's the difference between putting code inside a function vs. just typing it out line by line?"
+  },
+  {
+    "id": "n10",
+    "question": "I got a FileNotFoundError even though I'm literally staring at the file in my folder."
+  },
+  {
+    "id": "n11",
+    "question": "When do I actually need to write class instead of just using a bunch of dictionaries and functions?"
+  },
+  {
+    "id": "n12",
+    "question": "Why do I have to put self in front of every single thing inside a class?"
+  },
+  {
+    "id": "n13",
+    "question": "I installed a package with pip, and now my script works in the terminal but not in VS Code. Is that a virtual environment thing?"
+  },
+  {
+    "id": "n14",
+    "question": "How do I pass a whole list into a function and get back a dictionary with how many times each word shows up?"
+  },
+  {
+    "id": "n15",
+    "question": "My for loop is reading lines from a file, and there's a weird blank line between every single line when I print them."
+  },
+  {
+    "id": "n16",
+    "question": "I want to split my huge script into two files so it's easier to read—how do I call a function from the second file inside the first one?"
+  },
+  {
+    "id": "n17",
+    "question": "What happens if I create two separate objects from the same class and change a variable on one of them?"
+  },
+  {
+    "id": "n18",
+    "question": "How do I make a function that reads a JSON file and hands me back something I can actually loop over without crashing if the file is broken?"
+  },
+  {
+    "id": "n19",
+    "question": "Why do I keep getting IndentationError when the lines look lined up to me?"
+  },
+  {
+    "id": "n20",
+    "question": "If I delete my virtual environment folder by accident, does it break my Python code or just the extra packages I installed?"
+  }
+]

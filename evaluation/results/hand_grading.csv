@@ -1,0 +1,2329 @@
+﻿id,question,answer,refused,supported,complete,refusal_right,notes,passages
+n01,Why does my function just print None at the end when I already told it to calculate the total?,"Even functions without a `return` statement do return a value, which is `None` [1]. A `return` statement without an expression argument returns `None`, and falling off the end of a function also returns `None` [1].",no,y,y,,,"[1] controlflow:16
+   >>> fib
+   <function fib at 10042ed0>
+   >>> f = fib
+   >>> f(100)
+   0 1 1 2 3 5 8 13 21 34 55 89
+
+Coming from other languages, you might object that ``fib`` is not a function but
+a procedure since it doesn't return a value.  In fact, even functions without a
+:keyword:`return` statement do return a value, albeit a rather boring one.  This
+value is called ``None`` (it's a built-in name).  Writing the value ``None`` is
+normally suppressed by the interpreter if it would be the only value written.
+You can see it if you really want to using :func:`print`::
+
+   >>> fib(0)
+   >>> print(fib(0))
+   None
+
+It is simple to write a function that returns a list of the numbers of the
+Fibonacci series, instead of printing it::
+
+   >>> def fib2(n):  # return Fibonacci series up to n
+   ...     """"""Return a list containing the Fibonacci series up to n.""""""
+   ...     result = []
+   ...     a, b = 0, 1
+   ...     while a < n:
+   ...         result.append(a)    # see below
+   ...         a, b = b, a+b
+   ...     return result
+   ...
+   >>> f100 = fib2(100)    # call it
+   >>> f100                # write the result
+   [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+
+This example, as usual, demonstrates some new Python features:
+
+* The :keyword:`return` statement returns with a value from a function.
+  :keyword:`!return` without an expression argument returns ``None``. Falling off
+  the end of a function also returns ``None``.
+
+[2] controlflow:17
+* The statement ``result.append(a)`` calls a *method* of the list object
+  ``result``.  A method is a function that 'belongs' to an object and is named
+  ``obj.methodname``, where ``obj`` is some object (this may be an expression),
+  and ``methodname`` is the name of a method that is defined by the object's type.
+  Different types define different methods.  Methods of different types may have
+  the same name without causing ambiguity.  (It is possible to define your own
+  object types and methods, using *classes*, see :ref:`tut-classes`)
+  The method :meth:`~list.append` shown in the example is defined for list objects; it
+  adds a new element at the end of the list.  In this example it is equivalent to
+  ``result = result + [a]``, but more efficient.
+
+[3] datastructures:3
+You might have noticed that methods like ``insert``, ``remove`` or ``sort`` that
+only modify the list have no return value printed -- they return the default
+``None``. [#]_  This is a design principle for all mutable data structures in
+Python.
+
+Another thing you might notice is that not all data can be sorted or
+compared.  For instance, ``[None, 'hello', 10]`` doesn't sort because
+integers can't be compared to strings and ``None`` can't be compared to
+other types.  Also, there are some types that don't have a defined
+ordering relation.  For example, ``3+4j < 5+7j`` isn't a valid
+comparison.
+
+[4] introduction:3
+If a variable is not ""defined"" (assigned a value), trying to use it will
+give you an error::
+
+   >>> n  # try to access an undefined variable
+   Traceback (most recent call last):
+     File ""<stdin>"", line 1, in <module>
+   NameError: name 'n' is not defined
+
+There is full support for floating point; operators with mixed type operands
+convert the integer operand to floating point::
+
+   >>> 4 * 3.75 - 1
+   14.0
+
+In interactive mode, the last printed expression is assigned to the variable
+``_``.  This means that when you are using Python as a desk calculator, it is
+somewhat easier to continue calculations, for example::
+
+   >>> tax = 12.5 / 100
+   >>> price = 100.50
+   >>> price * tax
+   12.5625
+   >>> price + _
+   113.0625
+   >>> round(_, 2)
+   113.06
+
+This variable should be treated as read-only by the user.  Don't explicitly
+assign a value to it --- you would create an independent local variable with the
+same name masking the built-in variable with its magic behavior.
+
+In addition to :class:`int` and :class:`float`, Python supports other types of
+numbers, such as :class:`~decimal.Decimal` and :class:`~fractions.Fraction`.
+Python also has built-in support for :ref:`complex numbers <typesnumeric>`,
+and uses the ``j`` or ``J`` suffix to indicate the imaginary part
+(e.g. ``3+5j``)."
+n02,"I made a list of groceries, how do I get rid of the third item without messing up the rest?","To remove an item from a list given its index (such as the third item) rather than its value, you can use the `del` statement or the `list.pop()` method [1, 3]. 
+
+For example, using the `del` statement:
+```python
+del groceries[2]
+```
+*(Note: Because Python lists use zero-based indexing, the third item is at index `2`.)*
+
+Alternatively, you can use the `pop()` method, which also removes the item at the given position and returns it [1, 3]:
+```python
+groceries.pop(2)
+```",no,y,y,,,"[1] datastructures:11
+There is a way to remove an item from a list given its index instead of its
+value: the :keyword:`del` statement.  This differs from the :meth:`~list.pop` method
+which returns a value.  The :keyword:`!del` statement can also be used to remove
+slices from a list or clear the entire list (which we did earlier by assignment
+of an empty list to the slice).  For example::
+
+   >>> a = [-1, 1, 66.25, 333, 333, 1234.5]
+   >>> del a[0]
+   >>> a
+   [1, 66.25, 333, 333, 1234.5]
+   >>> del a[2:4]
+   >>> a
+   [1, 66.25, 1234.5]
+   >>> del a[:]
+   >>> a
+   []
+
+:keyword:`del` can also be used to delete entire variables::
+
+   >>> del a
+
+Referencing the name ``a`` hereafter is an error (at least until another value
+is assigned to it).  We'll find other uses for :keyword:`del` later.
+
+[2] introduction:10
+Python knows a number of *compound* data types, used to group together other
+values.  The most versatile is the *list*, which can be written as a list of
+comma-separated values (items) between square brackets.  Lists might contain
+items of different types, but usually the items all have the same type. ::
+
+   >>> squares = [1, 4, 9, 16, 25]
+   >>> squares
+   [1, 4, 9, 16, 25]
+
+Like strings (and all other built-in :term:`sequence` types), lists can be
+indexed and sliced::
+
+   >>> squares[0]  # indexing returns the item
+   1
+   >>> squares[-1]
+   25
+   >>> squares[-3:]  # slicing returns a new list
+   [9, 16, 25]
+
+Lists also support operations like concatenation::
+
+   >>> squares + [36, 49, 64, 81, 100]
+   [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+
+Unlike strings, which are :term:`immutable`, lists are a :term:`mutable`
+type, i.e. it is possible to change their content::
+
+    >>> cubes = [1, 8, 27, 65, 125]  # something's wrong here
+    >>> 4 ** 3  # the cube of 4 is 64, not 65!
+    64
+    >>> cubes[3] = 64  # replace the wrong value
+    >>> cubes
+    [1, 8, 27, 64, 125]
+
+You can also add new items at the end of the list, by using
+the :meth:`list.append` *method* (we will see more about methods later)::
+
+   >>> cubes.append(216)  # add the cube of 6
+   >>> cubes.append(7 ** 3)  # and the cube of 7
+   >>> cubes
+   [1, 8, 27, 64, 125, 216, 343]
+
+[3] datastructures:1
+The list data type has some more methods.  Here are all of the methods of list
+objects:
+
+.. method:: list.append(x)
+   :noindex:
+
+   Add an item to the end of the list.  Similar to ``a[len(a):] = [x]``.
+
+.. method:: list.extend(iterable)
+   :noindex:
+
+   Extend the list by appending all the items from the iterable.  Similar to
+   ``a[len(a):] = iterable``.
+
+.. method:: list.insert(i, x)
+   :noindex:
+
+   Insert an item at a given position.  The first argument is the index of the
+   element before which to insert, so ``a.insert(0, x)`` inserts at the front of
+   the list, and ``a.insert(len(a), x)`` is equivalent to ``a.append(x)``.
+
+.. method:: list.remove(x)
+   :noindex:
+
+   Remove the first item from the list whose value is equal to *x*.  It raises a
+   :exc:`ValueError` if there is no such item.
+
+.. method:: list.pop([i])
+   :noindex:
+
+   Remove the item at the given position in the list, and return it.  If no index
+   is specified, ``a.pop()`` removes and returns the last item in the list.
+   It raises an :exc:`IndexError` if the list is empty or the index is
+   outside the list range.
+
+.. method:: list.clear()
+   :noindex:
+
+   Remove all items from the list.  Similar to ``del a[:]``.
+
+.. method:: list.index(x[, start[, end]])
+   :noindex:
+
+   Return zero-based index of the first occurrence of *x* in the list.
+   Raises a :exc:`ValueError` if there is no such item.
+
+[4] introduction:11
+Simple assignment in Python never copies data. When you assign a list
+to a variable, the variable refers to the *existing list*.
+Any changes you make to the list through one variable will be seen
+through all other variables that refer to it.::
+
+   >>> rgb = [""Red"", ""Green"", ""Blue""]
+   >>> rgba = rgb
+   >>> id(rgb) == id(rgba)  # they reference the same object
+   True
+   >>> rgba.append(""Alph"")
+   >>> rgb
+   [""Red"", ""Green"", ""Blue"", ""Alph""]
+
+All slice operations return a new list containing the requested elements.  This
+means that the following slice returns a
+:ref:`shallow copy <shallow_vs_deep_copy>` of the list::
+
+   >>> correct_rgba = rgba[:]
+   >>> correct_rgba[-1] = ""Alpha""
+   >>> correct_rgba
+   [""Red"", ""Green"", ""Blue"", ""Alpha""]
+   >>> rgba
+   [""Red"", ""Green"", ""Blue"", ""Alph""]
+
+Assignment to slices is also possible, and this can even change the size of the
+list or clear it entirely::
+
+   >>> letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+   >>> letters
+   ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+   >>> # replace some values
+   >>> letters[2:5] = ['C', 'D', 'E']
+   >>> letters
+   ['a', 'b', 'C', 'D', 'E', 'f', 'g']
+   >>> # now remove them
+   >>> letters[2:5] = []
+   >>> letters
+   ['a', 'b', 'f', 'g']
+   >>> # clear the list by replacing all the elements with an empty list
+   >>> letters[:] = []
+   >>> letters
+   []
+
+The built-in function :func:`len` also applies to lists::
+
+   >>> letters = ['a', 'b', 'c', 'd']
+   >>> len(letters)
+   4"
+n03,"I saved a variable inside a def block, why can't I use it outside later?","When a function is called, a new local symbol table (or local namespace) is created for the local variables of that function [2, 3]. This local namespace is deleted (or forgotten) when the function returns or raises an unhandled exception [3]. Therefore, variables assigned inside a `def` block live in that function's local scope and are not accessible outside of it [2, 3].",no,y,y,,,"[1] classes:7
+It is important to realize that scopes are determined textually: the global
+scope of a function defined in a module is that module's namespace, no matter
+from where or by what alias the function is called.  On the other hand, the
+actual search for names is done dynamically, at run time --- however, the
+language definition is evolving towards static name resolution, at ""compile""
+time, so don't rely on dynamic name resolution!  (In fact, local variables are
+already determined statically.)
+
+A special quirk of Python is that -- if no :keyword:`global` or :keyword:`nonlocal`
+statement is in effect -- assignments to names always go into the innermost scope.
+Assignments do not copy data --- they just bind names to objects.  The same is true
+for deletions: the statement ``del x`` removes the binding of ``x`` from the
+namespace referenced by the local scope.  In fact, all operations that introduce
+new names use the local scope: in particular, :keyword:`import` statements and
+function definitions bind the module or function name in the local scope.
+
+The :keyword:`global` statement can be used to indicate that particular
+variables live in the global scope and should be rebound there; the
+:keyword:`nonlocal` statement indicates that particular variables live in
+an enclosing scope and should be rebound there.
+
+[2] controlflow:15
+The *execution* of a function introduces a new symbol table used for the local
+variables of the function.  More precisely, all variable assignments in a
+function store the value in the local symbol table; whereas variable references
+first look in the local symbol table, then in the local symbol tables of
+enclosing functions, then in the global symbol table, and finally in the table
+of built-in names. Thus, global variables and variables of enclosing functions
+cannot be directly assigned a value within a function (unless, for global
+variables, named in a :keyword:`global` statement, or, for variables of enclosing
+functions, named in a :keyword:`nonlocal` statement), although they may be
+referenced.
+
+The actual parameters (arguments) to a function call are introduced in the local
+symbol table of the called function when it is called; thus, arguments are
+passed using *call by value* (where the *value* is always an object *reference*,
+not the value of the object). [#]_ When a function calls another function,
+or calls itself recursively, a new
+local symbol table is created for that call.
+
+A function definition associates the function name with the function object in
+the current symbol table.  The interpreter recognizes the object pointed to by
+that name as a user-defined function.  Other names can also point to that same
+function object and can also be used to access the function::
+
+[3] classes:5
+Namespaces are created at different moments and have different lifetimes.  The
+namespace containing the built-in names is created when the Python interpreter
+starts up, and is never deleted.  The global namespace for a module is created
+when the module definition is read in; normally, module namespaces also last
+until the interpreter quits.  The statements executed by the top-level
+invocation of the interpreter, either read from a script file or interactively,
+are considered part of a module called :mod:`__main__`, so they have their own
+global namespace.  (The built-in names actually also live in a module; this is
+called :mod:`builtins`.)
+
+The local namespace for a function is created when the function is called, and
+deleted when the function returns or raises an exception that is not handled
+within the function.  (Actually, forgetting would be a better way to describe
+what actually happens.)  Of course, recursive invocations each have their own
+local namespace.
+
+A *scope* is a textual region of a Python program where a namespace is directly
+accessible.  ""Directly accessible"" here means that an unqualified reference to a
+name attempts to find the name in the namespace.
+
+Although scopes are determined statically, they are used dynamically. At any
+time during execution, there are 3 or 4 nested scopes whose namespaces are
+directly accessible:
+
+[4] classes:6
+* the innermost scope, which is searched first, contains the local names
+* the scopes of any enclosing functions, which are searched starting with the
+  nearest enclosing scope, contain non-local, but also non-global names
+* the next-to-last scope contains the current module's global names
+* the outermost scope (searched last) is the namespace containing built-in names
+
+If a name is declared global, then all references and assignments go directly to
+the next-to-last scope containing the module's global names.  To rebind variables
+found outside of the innermost scope, the :keyword:`nonlocal` statement can be
+used; if not declared nonlocal, those variables are read-only (an attempt to
+write to such a variable will simply create a *new* local variable in the
+innermost scope, leaving the identically named outer variable unchanged).
+
+Usually, the local scope references the local names of the (textually) current
+function.  Outside functions, the local scope references the same namespace as
+the global scope: the module's namespace. Class definitions place yet another
+namespace in the local scope."
+n04,How do I look up a value in those curly-bracket things when I'm not even sure the key is in there?,"To avoid getting a `KeyError` when trying to access a possibly non-existent key by subscripting, you can use the `get` method, which returns `None` (or a specified default value) if the key is not in the dictionary [1].",no,y,y,,AI: get returns None or a default,"[1] datastructures:18
+Extracting a value for a non-existent key by subscripting (``d[key]``) raises a
+:exc:`KeyError`. To avoid getting this error when trying to access a possibly
+non-existent key, use the :meth:`~dict.get` method instead, which returns
+``None`` (or a specified default value) if the key is not in the dictionary.
+
+Performing ``list(d)`` on a dictionary returns a list of all the keys
+used in the dictionary, in insertion order (if you want it sorted, just use
+``sorted(d)`` instead). To check whether a single key is in the
+dictionary, use the :keyword:`in` keyword.
+
+Here is a small example using a dictionary::
+
+   >>> tel = {'jack': 4098, 'sape': 4139}
+   >>> tel['guido'] = 4127
+   >>> tel
+   {'jack': 4098, 'sape': 4139, 'guido': 4127}
+   >>> tel['jack']
+   4098
+   >>> tel['irv']
+   Traceback (most recent call last):
+     File ""<stdin>"", line 1, in <module>
+   KeyError: 'irv'
+   >>> print(tel.get('irv'))
+   None
+   >>> del tel['sape']
+   >>> tel['irv'] = 4127
+   >>> tel
+   {'jack': 4098, 'guido': 4127, 'irv': 4127}
+   >>> list(tel)
+   ['jack', 'guido', 'irv']
+   >>> sorted(tel)
+   ['guido', 'irv', 'jack']
+   >>> 'guido' in tel
+   True
+   >>> 'jack' not in tel
+   False
+
+The :func:`dict` constructor builds dictionaries directly from sequences of
+key-value pairs::
+
+   >>> dict([('sape', 4139), ('guido', 4127), ('jack', 4098)])
+   {'sape': 4139, 'guido': 4127, 'jack': 4098}
+
+In addition, dict comprehensions can be used to create dictionaries from
+arbitrary key and value expressions::
+
+[2] datastructures:17
+Another useful data type built into Python is the *dictionary* (see
+:ref:`typesmapping`). Dictionaries are sometimes found in other languages as
+""associative memories"" or ""associative arrays"".  Unlike sequences, which are
+indexed by a range of numbers, dictionaries are indexed by *keys*, which can be
+any immutable type; strings and numbers can always be keys.  Tuples can be used
+as keys if they contain only strings, numbers, or tuples; if a tuple contains
+any mutable object either directly or indirectly, it cannot be used as a key.
+You can't use lists as keys, since lists can be modified in place using index
+assignments, slice assignments, or methods like :meth:`~list.append` and
+:meth:`~list.extend`.
+
+It is best to think of a dictionary as a set of *key: value* pairs,
+with the requirement that the keys are unique (within one dictionary). A pair of
+braces creates an empty dictionary: ``{}``. Placing a comma-separated list of
+key:value pairs within the braces adds initial key:value pairs to the
+dictionary; this is also the way dictionaries are written on output.
+
+The main operations on a dictionary are storing a value with some key and
+extracting the value given the key.  It is also possible to delete a key:value
+pair with ``del``. If you store using a key that is already in use, the old
+value associated with that key is forgotten.
+
+[3] datastructures:0
+This chapter describes some things you've learned about already in more detail,
+and adds some new things as well.
+
+[4] datastructures:15
+Python also includes a data type for *sets*.  A set is an unordered collection
+with no duplicate elements.  Basic uses include membership testing and
+eliminating duplicate entries.  Set objects also support mathematical operations
+like union, intersection, difference, and symmetric difference.
+
+Curly braces or the :func:`set` function can be used to create sets.  Note: to
+create an empty set you have to use ``set()``, not ``{}``; the latter creates an
+empty dictionary, a data structure that we discuss in the next section.
+
+Here is a brief demonstration::
+
+   >>> basket = {'apple', 'orange', 'apple', 'pear', 'orange', 'banana'}
+   >>> print(basket)                      # show that duplicates have been removed
+   {'orange', 'banana', 'pear', 'apple'}
+   >>> 'orange' in basket                 # fast membership testing
+   True
+   >>> 'crabgrass' in basket
+   False
+
+   >>> # Demonstrate set operations on unique letters from two words
+   >>>
+   >>> a = set('abracadabra')
+   >>> b = set('alacazam')
+   >>> a                                  # unique letters in a
+   {'a', 'r', 'b', 'c', 'd'}
+   >>> a - b                              # letters in a but not in b
+   {'r', 'd', 'b'}
+   >>> a | b                              # letters in a or b or both
+   {'a', 'c', 'r', 'd', 'b', 'm', 'z', 'l'}
+   >>> a & b                              # letters in both a and b
+   {'a', 'c'}
+   >>> a ^ b                              # letters in a or b but not both
+   {'r', 'd', 'b', 'm', 'z', 'l'}"
+n05,"I tried importing math and also my own file helper.py in the same folder, why does Python say it can't find helper?","When Python imports a module named `spam` (or in your case, `helper`), it first searches for a built-in module with that name [2]. If it is not found, Python then searches for a file named `helper.py` in a list of directories given by the `sys.path` variable [2]. 
+
+`sys.path` is initialized from the following locations:
+* The directory containing the input script (or the current directory when no file is specified) [2].
+* `PYTHONPATH` (a list of directory names) [2].
+* The installation-dependent default (including a `site-packages` directory) [2].
+
+If Python cannot find `helper`, it means the file is not located in any of the directories listed in `sys.path`.",no,y,y,,,"[1] modules:0
+If you quit from the Python interpreter and enter it again, the definitions you
+have made (functions and variables) are lost. Therefore, if you want to write a
+somewhat longer program, you are better off using a text editor to prepare the
+input for the interpreter and running it with that file as input instead.  This
+is known as creating a *script*.  As your program gets longer, you may want to
+split it into several files for easier maintenance.  You may also want to use a
+handy function that you've written in several programs without copying its
+definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a
+script or in an interactive instance of the interpreter. Such a file is called a
+*module*; definitions from a module can be *imported* into other modules or into
+the *main* module (the collection of variables that you have access to in a
+script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements.  The file name
+is the module name with the suffix :file:`.py` appended.  Within a module, the
+module's name (as a string) is available as the value of the global variable
+``__name__``.  For instance, use your favorite text editor to create a file
+called :file:`fibo.py` in the current directory with the following contents::
+
+   # Fibonacci numbers module
+
+[2] modules:5
+.. index:: triple: module; search; path
+
+When a module named :mod:`!spam` is imported, the interpreter first searches for
+a built-in module with that name. These module names are listed in
+:data:`sys.builtin_module_names`. If not found, it then searches for a file
+named :file:`spam.py` in a list of directories given by the variable
+:data:`sys.path`.  :data:`sys.path` is initialized from these locations:
+
+* The directory containing the input script (or the current directory when no
+  file is specified).
+* :envvar:`PYTHONPATH` (a list of directory names, with the same syntax as the
+  shell variable :envvar:`PATH`).
+* The installation-dependent default (by convention including a
+  ``site-packages`` directory, handled by the :mod:`site` module).
+
+More details are at :ref:`sys-path-init`.
+
+.. note::
+   On file systems which support symlinks, the directory containing the input
+   script is calculated after the symlink is followed. In other words the
+   directory containing the symlink is **not** added to the module search path.
+
+After initialization, Python programs can modify :data:`sys.path`.  The
+directory containing the script being run is placed at the beginning of the
+search path, ahead of the standard library path. This means that scripts in that
+directory will be loaded instead of modules of the same name in the library
+directory. This is an error unless the replacement is intended.  See section
+:ref:`tut-standardmodules` for more information.
+
+[3] modules:1
+   def fib(n):
+       """"""Write Fibonacci series up to n.""""""
+       a, b = 0, 1
+       while a < n:
+           print(a, end=' ')
+           a, b = b, a+b
+       print()
+
+   def fib2(n):
+       """"""Return Fibonacci series up to n.""""""
+       result = []
+       a, b = 0, 1
+       while a < n:
+           result.append(a)
+           a, b = b, a+b
+       return result
+
+Now enter the Python interpreter and import this module with the following
+command::
+
+   >>> import fibo
+
+This does not add the names of the functions defined in ``fibo``  directly to
+the current :term:`namespace` (see :ref:`tut-scopes` for more details);
+it only adds the module name ``fibo`` there. Using
+the module name you can access the functions::
+
+   >>> fibo.fib(1000)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+   >>> fibo.fib2(100)
+   [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+   >>> fibo.__name__
+   'fibo'
+
+If you intend to use a function often you can assign it to a local name::
+
+   >>> fib = fibo.fib
+   >>> fib(500)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+
+[4] modules:2
+A module can contain executable statements as well as function definitions.
+These statements are intended to initialize the module. They are executed only
+the *first* time the module name is encountered in an import statement. [#]_
+(They are also run if the file is executed as a script.)
+
+Each module has its own private namespace, which is used as the global namespace
+by all functions defined in the module. Thus, the author of a module can
+use global variables in the module without worrying about accidental clashes
+with a user's global variables. On the other hand, if you know what you are
+doing you can touch a module's global variables with the same notation used to
+refer to its functions, ``modname.itemname``.
+
+Modules can import other modules.  It is customary but not required to place all
+:keyword:`import` statements at the beginning of a module (or script, for that
+matter).  The imported module names, if placed at the top level of a module
+(outside any functions or classes), are added to the module's global namespace.
+
+There is a variant of the :keyword:`import` statement that imports names from a
+module directly into the importing module's namespace.  For example::
+
+   >>> from fibo import fib, fib2
+   >>> fib(500)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+
+This does not introduce the module name from which the imports are taken in the
+local namespace (so in the example, ``fibo`` is not defined).
+
+There is even a variant to import all names that a module defines::"
+n06,"When I open a text file to add a new line at the bottom, it keeps wiping out everything that was already there. What am I doing wrong?","You are likely using the ``'w'`` mode when opening the file. The ``'w'`` mode is for writing only, and an existing file with the same name will be erased [2]. 
+
+To add a new line to the bottom without erasing the existing contents, you should use the append mode (``'a'``), which opens the file so that any data written is automatically added to the end [2].",no,y,y,,,"[1] inputoutput:11
+Normally, files are opened in :dfn:`text mode`, that means, you read and write
+strings from and to the file, which are encoded in a specific *encoding*.
+If *encoding* is not specified, the default is platform dependent
+(see :func:`open`).
+Because UTF-8 is the modern de-facto standard, ``encoding=""utf-8""`` is
+recommended unless you know that you need to use a different encoding.
+Appending a ``'b'`` to the mode opens the file in :dfn:`binary mode`.
+Binary mode data is read and written as :class:`bytes` objects.
+You can not specify *encoding* when opening file in binary mode.
+
+In text mode, the default when reading is to convert platform-specific line
+endings (``\n`` on Unix, ``\r\n`` on Windows) to just ``\n``.  When writing in
+text mode, the default is to convert occurrences of ``\n`` back to
+platform-specific line endings.  This behind-the-scenes modification
+to file data is fine for text files, but will corrupt binary data like that in
+:file:`JPEG` or :file:`EXE` files.  Be very careful to use binary mode when
+reading and writing such files.
+
+It is good practice to use the :keyword:`with` keyword when dealing
+with file objects.  The advantage is that the file is properly closed
+after its suite finishes, even if an exception is raised at some
+point.  Using :keyword:`!with` is also much shorter than writing
+equivalent :keyword:`try`\ -\ :keyword:`finally` blocks::
+
+    >>> with open('workfile', encoding=""utf-8"") as f:
+    ...     read_data = f.read()
+
+[2] inputoutput:10
+.. index::
+   pair: built-in function; open
+   pair: object; file
+
+:func:`open` returns a :term:`file object`, and is most commonly used with
+two positional arguments and one keyword argument:
+``open(filename, mode, encoding=None)``
+
+::
+
+   >>> f = open('workfile', 'w', encoding=""utf-8"")
+
+.. XXX str(f) is <io.TextIOWrapper object at 0x82e8dc4>
+
+   >>> print(f)
+   <open file 'workfile', mode 'w' at 80a0960>
+
+The first argument is a string containing the filename.  The second argument is
+another string containing a few characters describing the way in which the file
+will be used.  *mode* can be ``'r'`` when the file will only be read, ``'w'``
+for only writing (an existing file with the same name will be erased), and
+``'a'`` opens the file for appending; any data written to the file is
+automatically added to the end.  ``'r+'`` opens the file for both reading and
+writing. The *mode* argument is optional; ``'r'`` will be assumed if it's
+omitted.
+
+[3] inputoutput:14
+   >>> for line in f:
+   ...     print(line, end='')
+   ...
+   This is the first line of the file.
+   Second line of the file
+
+If you want to read all the lines of a file in a list you can also use
+``list(f)`` or ``f.readlines()``.
+
+``f.write(string)`` writes the contents of *string* to the file, returning
+the number of characters written. ::
+
+   >>> f.write('This is a test\n')
+   15
+
+Other types of objects need to be converted -- either to a string (in text mode)
+or a bytes object (in binary mode) -- before writing them::
+
+   >>> value = ('the answer', 42)
+   >>> s = str(value)  # convert the tuple to string
+   >>> f.write(s)
+   18
+
+``f.tell()`` returns an integer giving the file object's current position in the file
+represented as number of bytes from the beginning of the file when in binary mode and
+an opaque number when in text mode.
+
+To change the file object's position, use ``f.seek(offset, whence)``.  The position is computed
+from adding *offset* to a reference point; the reference point is selected by
+the *whence* argument.  A *whence* value of 0 measures from the beginning
+of the file, 1 uses the current file position, and 2 uses the end of the file as
+the reference point.  *whence* can be omitted and defaults to 0, using the
+beginning of the file as the reference point. ::
+
+[4] inputoutput:13
+The rest of the examples in this section will assume that a file object called
+``f`` has already been created.
+
+To read a file's contents, call ``f.read(size)``, which reads some quantity of
+data and returns it as a string (in text mode) or bytes object (in binary mode).
+*size* is an optional numeric argument.  When *size* is omitted or negative, the
+entire contents of the file will be read and returned; it's your problem if the
+file is twice as large as your machine's memory. Otherwise, at most *size*
+characters (in text mode) or *size* bytes (in binary mode) are read and returned.
+If the end of the file has been reached, ``f.read()`` will return an empty
+string (``''``).  ::
+
+   >>> f.read()
+   'This is the entire file.\n'
+   >>> f.read()
+   ''
+
+``f.readline()`` reads a single line from the file; a newline character (``\n``)
+is left at the end of the string, and is only omitted on the last line of the
+file if the file doesn't end in a newline.  This makes the return value
+unambiguous; if ``f.readline()`` returns an empty string, the end of the file
+has been reached, while a blank line is represented by ``'\n'``, a string
+containing only a single newline.  ::
+
+   >>> f.readline()
+   'This is the first line of the file.\n'
+   >>> f.readline()
+   'Second line of the file\n'
+   >>> f.readline()
+   ''
+
+For reading lines from a file, you can loop over the file object. This is memory
+efficient, fast, and leads to simple code::"
+n07,My program crashes with a KeyError when I loop through a dictionary. How do I make it just skip missing ones instead of dying?,"To avoid getting a `KeyError` when trying to access a possibly non-existent key, use the `dict.get` method instead of subscripting (`d[key]`). The `get` method returns `None` (or a specified default value) if the key is not in the dictionary rather than raising an error [1].",no,y,n,,AI: avoids crash but does not skip,"[1] datastructures:18
+Extracting a value for a non-existent key by subscripting (``d[key]``) raises a
+:exc:`KeyError`. To avoid getting this error when trying to access a possibly
+non-existent key, use the :meth:`~dict.get` method instead, which returns
+``None`` (or a specified default value) if the key is not in the dictionary.
+
+Performing ``list(d)`` on a dictionary returns a list of all the keys
+used in the dictionary, in insertion order (if you want it sorted, just use
+``sorted(d)`` instead). To check whether a single key is in the
+dictionary, use the :keyword:`in` keyword.
+
+Here is a small example using a dictionary::
+
+   >>> tel = {'jack': 4098, 'sape': 4139}
+   >>> tel['guido'] = 4127
+   >>> tel
+   {'jack': 4098, 'sape': 4139, 'guido': 4127}
+   >>> tel['jack']
+   4098
+   >>> tel['irv']
+   Traceback (most recent call last):
+     File ""<stdin>"", line 1, in <module>
+   KeyError: 'irv'
+   >>> print(tel.get('irv'))
+   None
+   >>> del tel['sape']
+   >>> tel['irv'] = 4127
+   >>> tel
+   {'jack': 4098, 'guido': 4127, 'irv': 4127}
+   >>> list(tel)
+   ['jack', 'guido', 'irv']
+   >>> sorted(tel)
+   ['guido', 'irv', 'jack']
+   >>> 'guido' in tel
+   True
+   >>> 'jack' not in tel
+   False
+
+The :func:`dict` constructor builds dictionaries directly from sequences of
+key-value pairs::
+
+   >>> dict([('sape', 4139), ('guido', 4127), ('jack', 4098)])
+   {'sape': 4139, 'guido': 4127, 'jack': 4098}
+
+In addition, dict comprehensions can be used to create dictionaries from
+arbitrary key and value expressions::
+
+[2] datastructures:17
+Another useful data type built into Python is the *dictionary* (see
+:ref:`typesmapping`). Dictionaries are sometimes found in other languages as
+""associative memories"" or ""associative arrays"".  Unlike sequences, which are
+indexed by a range of numbers, dictionaries are indexed by *keys*, which can be
+any immutable type; strings and numbers can always be keys.  Tuples can be used
+as keys if they contain only strings, numbers, or tuples; if a tuple contains
+any mutable object either directly or indirectly, it cannot be used as a key.
+You can't use lists as keys, since lists can be modified in place using index
+assignments, slice assignments, or methods like :meth:`~list.append` and
+:meth:`~list.extend`.
+
+It is best to think of a dictionary as a set of *key: value* pairs,
+with the requirement that the keys are unique (within one dictionary). A pair of
+braces creates an empty dictionary: ``{}``. Placing a comma-separated list of
+key:value pairs within the braces adds initial key:value pairs to the
+dictionary; this is also the way dictionaries are written on output.
+
+The main operations on a dictionary are storing a value with some key and
+extracting the value given the key.  It is also possible to delete a key:value
+pair with ``del``. If you store using a key that is already in use, the old
+value associated with that key is forgotten.
+
+[3] controlflow:2
+.. index::
+   pair: statement; for
+
+The :keyword:`for` statement in Python differs a bit from what you may be used
+to in C or Pascal.  Rather than always iterating over an arithmetic progression
+of numbers (like in Pascal), or giving the user the ability to define both the
+iteration step and halting condition (as C), Python's :keyword:`!for` statement
+iterates over the items of any sequence (a list or a string), in the order that
+they appear in the sequence.  For example (no pun intended):
+
+.. One suggestion was to give a real C example here, but that may only serve to
+   confuse non-C programmers.
+
+::
+
+   >>> # Measure some strings:
+   >>> words = ['cat', 'window', 'defenestrate']
+   >>> for w in words:
+   ...     print(w, len(w))
+   ...
+   cat 3
+   window 6
+   defenestrate 12
+
+Code that modifies a collection while iterating over that same collection can
+be tricky to get right.  Instead, it is usually more straight-forward to loop
+over a copy of the collection or to create a new collection::
+
+    # Create a sample collection
+    users = {'Hans': 'active', 'Éléonore': 'inactive', '景太郎': 'active'}
+
+    # Strategy:  Iterate over a copy
+    for user, status in users.copy().items():
+        if status == 'inactive':
+            del users[user]
+
+    # Strategy:  Create a new collection
+    active_users = {}
+    for user, status in users.items():
+        if status == 'active':
+            active_users[user] = status
+
+[4] datastructures:20
+When looping through dictionaries, the key and corresponding value can be
+retrieved at the same time using the :meth:`~dict.items` method. ::
+
+   >>> knights = {'gallahad': 'the pure', 'robin': 'the brave'}
+   >>> for k, v in knights.items():
+   ...     print(k, v)
+   ...
+   gallahad the pure
+   robin the brave
+
+When looping through a sequence, the position index and corresponding value can
+be retrieved at the same time using the :func:`enumerate` function. ::
+
+   >>> for i, v in enumerate(['tic', 'tac', 'toe']):
+   ...     print(i, v)
+   ...
+   0 tic
+   1 tac
+   2 toe
+
+To loop over two or more sequences at the same time, the entries can be paired
+with the :func:`zip` function. ::
+
+   >>> questions = ['name', 'quest', 'favorite color']
+   >>> answers = ['lancelot', 'the holy grail', 'blue']
+   >>> for q, a in zip(questions, answers):
+   ...     print('What is your {0}?  It is {1}.'.format(q, a))
+   ...
+   What is your name?  It is lancelot.
+   What is your quest?  It is the holy grail.
+   What is your favorite color?  It is blue.
+
+To loop over a sequence in reverse, first specify the sequence in a forward
+direction and then call the :func:`reversed` function. ::
+
+   >>> for i in reversed(range(1, 10, 2)):
+   ...     print(i)
+   ...
+   9
+   7
+   5
+   3
+   1
+
+To loop over a sequence in sorted order, use the :func:`sorted` function which
+returns a new sorted list while leaving the source unaltered. ::"
+n08,"I copied a list with b = a and changed b, so why did a change too?","Simple assignment in Python never copies data; when you assign a list to a variable (like `b = a`), the variable refers to the existing list [1]. Multiple names can be bound to the same object, which is known as aliasing [2]. Because they reference the same object, any changes made through one variable will be seen through all other variables that refer to it [1].",no,y,y,,,"[1] introduction:11
+Simple assignment in Python never copies data. When you assign a list
+to a variable, the variable refers to the *existing list*.
+Any changes you make to the list through one variable will be seen
+through all other variables that refer to it.::
+
+   >>> rgb = [""Red"", ""Green"", ""Blue""]
+   >>> rgba = rgb
+   >>> id(rgb) == id(rgba)  # they reference the same object
+   True
+   >>> rgba.append(""Alph"")
+   >>> rgb
+   [""Red"", ""Green"", ""Blue"", ""Alph""]
+
+All slice operations return a new list containing the requested elements.  This
+means that the following slice returns a
+:ref:`shallow copy <shallow_vs_deep_copy>` of the list::
+
+   >>> correct_rgba = rgba[:]
+   >>> correct_rgba[-1] = ""Alpha""
+   >>> correct_rgba
+   [""Red"", ""Green"", ""Blue"", ""Alpha""]
+   >>> rgba
+   [""Red"", ""Green"", ""Blue"", ""Alph""]
+
+Assignment to slices is also possible, and this can even change the size of the
+list or clear it entirely::
+
+   >>> letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+   >>> letters
+   ['a', 'b', 'c', 'd', 'e', 'f', 'g']
+   >>> # replace some values
+   >>> letters[2:5] = ['C', 'D', 'E']
+   >>> letters
+   ['a', 'b', 'C', 'D', 'E', 'f', 'g']
+   >>> # now remove them
+   >>> letters[2:5] = []
+   >>> letters
+   ['a', 'b', 'f', 'g']
+   >>> # clear the list by replacing all the elements with an empty list
+   >>> letters[:] = []
+   >>> letters
+   []
+
+The built-in function :func:`len` also applies to lists::
+
+   >>> letters = ['a', 'b', 'c', 'd']
+   >>> len(letters)
+   4
+
+[2] classes:2
+Objects have individuality, and multiple names (in multiple scopes) can be bound
+to the same object.  This is known as aliasing in other languages.  This is
+usually not appreciated on a first glance at Python, and can be safely ignored
+when dealing with immutable basic types (numbers, strings, tuples).  However,
+aliasing has a possibly surprising effect on the semantics of Python code
+involving mutable objects such as lists, dictionaries, and most other types.
+This is usually used to the benefit of the program, since aliases behave like
+pointers in some respects.  For example, passing an object is cheap since only a
+pointer is passed by the implementation; and if a function modifies an object
+passed as an argument, the caller will see the change --- this eliminates the
+need for two different argument passing mechanisms as in Pascal.
+
+[3] introduction:10
+Python knows a number of *compound* data types, used to group together other
+values.  The most versatile is the *list*, which can be written as a list of
+comma-separated values (items) between square brackets.  Lists might contain
+items of different types, but usually the items all have the same type. ::
+
+   >>> squares = [1, 4, 9, 16, 25]
+   >>> squares
+   [1, 4, 9, 16, 25]
+
+Like strings (and all other built-in :term:`sequence` types), lists can be
+indexed and sliced::
+
+   >>> squares[0]  # indexing returns the item
+   1
+   >>> squares[-1]
+   25
+   >>> squares[-3:]  # slicing returns a new list
+   [9, 16, 25]
+
+Lists also support operations like concatenation::
+
+   >>> squares + [36, 49, 64, 81, 100]
+   [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+
+Unlike strings, which are :term:`immutable`, lists are a :term:`mutable`
+type, i.e. it is possible to change their content::
+
+    >>> cubes = [1, 8, 27, 65, 125]  # something's wrong here
+    >>> 4 ** 3  # the cube of 4 is 64, not 65!
+    64
+    >>> cubes[3] = 64  # replace the wrong value
+    >>> cubes
+    [1, 8, 27, 64, 125]
+
+You can also add new items at the end of the list, by using
+the :meth:`list.append` *method* (we will see more about methods later)::
+
+   >>> cubes.append(216)  # add the cube of 6
+   >>> cubes.append(7 ** 3)  # and the cube of 7
+   >>> cubes
+   [1, 8, 27, 64, 125, 216, 343]
+
+[4] controlflow:17
+* The statement ``result.append(a)`` calls a *method* of the list object
+  ``result``.  A method is a function that 'belongs' to an object and is named
+  ``obj.methodname``, where ``obj`` is some object (this may be an expression),
+  and ``methodname`` is the name of a method that is defined by the object's type.
+  Different types define different methods.  Methods of different types may have
+  the same name without causing ambiguity.  (It is possible to define your own
+  object types and methods, using *classes*, see :ref:`tut-classes`)
+  The method :meth:`~list.append` shown in the example is defined for list objects; it
+  adds a new element at the end of the list.  In this example it is equivalent to
+  ``result = result + [a]``, but more efficient."
+n09,What's the difference between putting code inside a function vs. just typing it out line by line?,I don't know based on the provided documents.,yes,,,n,AI: docs cover local variables and reuse,"[1] controlflow:17
+* The statement ``result.append(a)`` calls a *method* of the list object
+  ``result``.  A method is a function that 'belongs' to an object and is named
+  ``obj.methodname``, where ``obj`` is some object (this may be an expression),
+  and ``methodname`` is the name of a method that is defined by the object's type.
+  Different types define different methods.  Methods of different types may have
+  the same name without causing ambiguity.  (It is possible to define your own
+  object types and methods, using *classes*, see :ref:`tut-classes`)
+  The method :meth:`~list.append` shown in the example is defined for list objects; it
+  adds a new element at the end of the list.  In this example it is equivalent to
+  ``result = result + [a]``, but more efficient.
+
+[2] modules:4
+When you run a Python module with ::
+
+   python fibo.py <arguments>
+
+the code in the module will be executed, just as if you imported it, but with
+the ``__name__`` set to ``""__main__""``.  That means that by adding this code at
+the end of your module::
+
+   if __name__ == ""__main__"":
+       import sys
+       fib(int(sys.argv[1]))
+
+you can make the file usable as a script as well as an importable module,
+because the code that parses the command line only runs if the module is
+executed as the ""main"" file:
+
+.. code-block:: shell-session
+
+   $ python fibo.py 50
+   0 1 1 2 3 5 8 13 21 34
+
+If the module is imported, the code is not run::
+
+   >>> import fibo
+   >>>
+
+This is often used either to provide a convenient user interface to a module, or
+for testing purposes (running the module as a script executes a test suite).
+
+[3] controlflow:15
+The *execution* of a function introduces a new symbol table used for the local
+variables of the function.  More precisely, all variable assignments in a
+function store the value in the local symbol table; whereas variable references
+first look in the local symbol table, then in the local symbol tables of
+enclosing functions, then in the global symbol table, and finally in the table
+of built-in names. Thus, global variables and variables of enclosing functions
+cannot be directly assigned a value within a function (unless, for global
+variables, named in a :keyword:`global` statement, or, for variables of enclosing
+functions, named in a :keyword:`nonlocal` statement), although they may be
+referenced.
+
+The actual parameters (arguments) to a function call are introduced in the local
+symbol table of the called function when it is called; thus, arguments are
+passed using *call by value* (where the *value* is always an object *reference*,
+not the value of the object). [#]_ When a function calls another function,
+or calls itself recursively, a new
+local symbol table is created for that call.
+
+A function definition associates the function name with the function object in
+the current symbol table.  The interpreter recognizes the object pointed to by
+that name as a user-defined function.  Other names can also point to that same
+function object and can also be used to access the function::
+
+[4] modules:0
+If you quit from the Python interpreter and enter it again, the definitions you
+have made (functions and variables) are lost. Therefore, if you want to write a
+somewhat longer program, you are better off using a text editor to prepare the
+input for the interpreter and running it with that file as input instead.  This
+is known as creating a *script*.  As your program gets longer, you may want to
+split it into several files for easier maintenance.  You may also want to use a
+handy function that you've written in several programs without copying its
+definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a
+script or in an interactive instance of the interpreter. Such a file is called a
+*module*; definitions from a module can be *imported* into other modules or into
+the *main* module (the collection of variables that you have access to in a
+script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements.  The file name
+is the module name with the suffix :file:`.py` appended.  Within a module, the
+module's name (as a string) is available as the value of the global variable
+``__name__``.  For instance, use your favorite text editor to create a file
+called :file:`fibo.py` in the current directory with the following contents::
+
+   # Fibonacci numbers module"
+n10,I got a FileNotFoundError even though I'm literally staring at the file in my folder.,I don't know based on the provided documents.,yes,,,y,AI: docs do not explain why a visible file is not found,"[1] inputoutput:11
+Normally, files are opened in :dfn:`text mode`, that means, you read and write
+strings from and to the file, which are encoded in a specific *encoding*.
+If *encoding* is not specified, the default is platform dependent
+(see :func:`open`).
+Because UTF-8 is the modern de-facto standard, ``encoding=""utf-8""`` is
+recommended unless you know that you need to use a different encoding.
+Appending a ``'b'`` to the mode opens the file in :dfn:`binary mode`.
+Binary mode data is read and written as :class:`bytes` objects.
+You can not specify *encoding* when opening file in binary mode.
+
+In text mode, the default when reading is to convert platform-specific line
+endings (``\n`` on Unix, ``\r\n`` on Windows) to just ``\n``.  When writing in
+text mode, the default is to convert occurrences of ``\n`` back to
+platform-specific line endings.  This behind-the-scenes modification
+to file data is fine for text files, but will corrupt binary data like that in
+:file:`JPEG` or :file:`EXE` files.  Be very careful to use binary mode when
+reading and writing such files.
+
+It is good practice to use the :keyword:`with` keyword when dealing
+with file objects.  The advantage is that the file is properly closed
+after its suite finishes, even if an exception is raised at some
+point.  Using :keyword:`!with` is also much shorter than writing
+equivalent :keyword:`try`\ -\ :keyword:`finally` blocks::
+
+    >>> with open('workfile', encoding=""utf-8"") as f:
+    ...     read_data = f.read()
+
+[2] errors:1
+Syntax errors, also known as parsing errors, are perhaps the most common kind of
+complaint you get while you are still learning Python::
+
+   >>> while True print('Hello world')
+     File ""<stdin>"", line 1
+       while True print('Hello world')
+                  ^^^^^
+   SyntaxError: invalid syntax
+
+The parser repeats the offending line and displays little arrows pointing
+at the place where the error was detected.  Note that this is not always the
+place that needs to be fixed.  In the example, the error is detected at the
+function :func:`print`, since a colon (``':'``) is missing just before it.
+
+The file name (``<stdin>`` in our example) and line number are printed so you
+know where to look in case the input came from a file.
+
+[3] inputoutput:10
+.. index::
+   pair: built-in function; open
+   pair: object; file
+
+:func:`open` returns a :term:`file object`, and is most commonly used with
+two positional arguments and one keyword argument:
+``open(filename, mode, encoding=None)``
+
+::
+
+   >>> f = open('workfile', 'w', encoding=""utf-8"")
+
+.. XXX str(f) is <io.TextIOWrapper object at 0x82e8dc4>
+
+   >>> print(f)
+   <open file 'workfile', mode 'w' at 80a0960>
+
+The first argument is a string containing the filename.  The second argument is
+another string containing a few characters describing the way in which the file
+will be used.  *mode* can be ``'r'`` when the file will only be read, ``'w'``
+for only writing (an existing file with the same name will be erased), and
+``'a'`` opens the file for appending; any data written to the file is
+automatically added to the end.  ``'r+'`` opens the file for both reading and
+writing. The *mode* argument is optional; ``'r'`` will be assumed if it's
+omitted.
+
+[4] modules:0
+If you quit from the Python interpreter and enter it again, the definitions you
+have made (functions and variables) are lost. Therefore, if you want to write a
+somewhat longer program, you are better off using a text editor to prepare the
+input for the interpreter and running it with that file as input instead.  This
+is known as creating a *script*.  As your program gets longer, you may want to
+split it into several files for easier maintenance.  You may also want to use a
+handy function that you've written in several programs without copying its
+definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a
+script or in an interactive instance of the interpreter. Such a file is called a
+*module*; definitions from a module can be *imported* into other modules or into
+the *main* module (the collection of variables that you have access to in a
+script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements.  The file name
+is the module name with the suffix :file:`.py` appended.  Within a module, the
+module's name (as a string) is available as the value of the global variable
+``__name__``.  For instance, use your favorite text editor to create a file
+called :file:`fibo.py` in the current directory with the following contents::
+
+   # Fibonacci numbers module"
+n11,When do I actually need to write class instead of just using a bunch of dictionaries and functions?,"Classes provide a means of bundling data and functionality together, creating a new type of object that allows new instances of that type to be made [1]. Each class instance can have attributes attached to it for maintaining its state, and methods defined by its class for modifying its state [1]. 
+
+Compared to dictionaries and functions, Python classes provide standard features of Object Oriented Programming, including:
+* The ability for instances to have unique instance variables for data unique to each instance, alongside class variables for attributes and methods shared by all instances [4].
+* Class inheritance, which can involve multiple base classes, allowing a derived class to override methods of its base class and allowing a method to call a base class method with the same name [1].
+* The dynamic nature of Python classes, meaning they are created at runtime and can be modified further after creation [1].
+
+Additionally, if you want a data type similar to a Pascal ""record"" or C ""struct"" to bundle together a few named data items, the idiomatic approach is to use `dataclasses` [2].",no,y,n,,AI: lists class features but not when to use one,"[1] classes:0
+Classes provide a means of bundling data and functionality together.  Creating
+a new class creates a new *type* of object, allowing new *instances* of that
+type to be made.  Each class instance can have attributes attached to it for
+maintaining its state.  Class instances can also have methods (defined by its
+class) for modifying its state.
+
+Compared with other programming languages, Python's class mechanism adds classes
+with a minimum of new syntax and semantics.  It is a mixture of the class
+mechanisms found in C++ and Modula-3.  Python classes provide all the standard
+features of Object Oriented Programming: the class inheritance mechanism allows
+multiple base classes, a derived class can override any methods of its base
+class or classes, and a method can call the method of a base class with the same
+name.  Objects can contain arbitrary amounts and kinds of data.  As is true for
+modules, classes partake of the dynamic nature of Python: they are created at
+runtime, and can be modified further after creation.
+
+[2] classes:27
+Sometimes it is useful to have a data type similar to the Pascal ""record"" or C
+""struct"", bundling together a few named data items. The idiomatic approach
+is to use :mod:`dataclasses` for this purpose::
+
+    from dataclasses import dataclass
+
+    @dataclass
+    class Employee:
+        name: str
+        dept: str
+        salary: int
+
+::
+
+    >>> john = Employee('john', 'computer lab', 1000)
+    >>> john.dept
+    'computer lab'
+    >>> john.salary
+    1000
+
+A piece of Python code that expects a particular abstract data type can often be
+passed a class that emulates the methods of that data type instead.  For
+instance, if you have a function that formats some data from a file object, you
+can define a class with methods :meth:`~io.TextIOBase.read` and
+:meth:`~io.TextIOBase.readline` that get the
+data from a string buffer instead, and pass it as an argument.
+
+.. (Unfortunately, this technique has its limitations: a class can't define
+   operations that are accessed by special syntax such as sequence subscripting
+   or arithmetic operators, and assigning such a ""pseudo-file"" to sys.stdin will
+   not cause the interpreter to read further input from it.)
+
+:ref:`Instance method objects <instance-methods>` have attributes, too:
+:attr:`m.__self__ <method.__self__>` is the instance
+object with the method :meth:`!m`, and :attr:`m.__func__ <method.__func__>` is
+the :ref:`function object <user-defined-funcs>`
+corresponding to the method.
+
+[3] classes:9
+Classes introduce a little bit of new syntax, three new object types, and some
+new semantics.
+
+[4] classes:16
+Generally speaking, instance variables are for data unique to each instance
+and class variables are for attributes and methods shared by all instances
+of the class::
+
+    class Dog:
+
+        kind = 'canine'         # class variable shared by all instances
+
+        def __init__(self, name):
+            self.name = name    # instance variable unique to each instance
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.kind                  # shared by all dogs
+    'canine'
+    >>> e.kind                  # shared by all dogs
+    'canine'
+    >>> d.name                  # unique to d
+    'Fido'
+    >>> e.name                  # unique to e
+    'Buddy'
+
+As discussed in :ref:`tut-object`, shared data can have possibly surprising
+effects with involving :term:`mutable` objects such as lists and dictionaries.
+For example, the *tricks* list in the following code should not be used as a
+class variable because just a single list would be shared by all *Dog*
+instances::
+
+    class Dog:
+
+        tricks = []             # mistaken use of a class variable
+
+        def __init__(self, name):
+            self.name = name
+
+        def add_trick(self, trick):
+            self.tricks.append(trick)
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.add_trick('roll over')
+    >>> e.add_trick('play dead')
+    >>> d.tricks                # unexpectedly shared by all dogs
+    ['roll over', 'play dead']
+
+Correct design of the class should use an instance variable instead::"
+n12,Why do I have to put self in front of every single thing inside a class?,"There are no shorthands for referencing an object's members (such as data attributes or other methods) from within methods [1, 2]. This explicit reference is required because the method function is declared with an explicit first argument representing the object [2]. 
+
+According to the provided sources, this lack of shorthand actually increases the readability of methods, as there is no chance of confusing local variables and instance variables when glancing through a method [1].",no,y,y,,AI: gives the reason: explicit first argument,"[1] classes:19
+There is no shorthand for referencing data attributes (or other methods!) from
+within methods.  I find that this actually increases the readability of methods:
+there is no chance of confusing local variables and instance variables when
+glancing through a method.
+
+Often, the first argument of a method is called ``self``.  This is nothing more
+than a convention: the name ``self`` has absolutely no special meaning to
+Python.  Note, however, that by not following the convention your code may be
+less readable to other Python programmers, and it is also conceivable that a
+*class browser* program might be written that relies upon such a convention.
+
+Any function object that is a class attribute defines a method for instances of
+that class.  It is not necessary that the function definition is textually
+enclosed in the class definition: assigning a function object to a local
+variable in the class is also ok.  For example::
+
+   # Function defined outside the class
+   def f1(self, x, y):
+       return min(x, x+y)
+
+   class C:
+       f = f1
+
+       def g(self):
+           return 'hello world'
+
+       h = g
+
+Now ``f``, ``g`` and ``h`` are all attributes of class :class:`!C` that refer to
+function objects, and consequently they are all methods of instances of
+:class:`!C` --- ``h`` being exactly equivalent to ``g``.  Note that this practice
+usually only serves to confuse the reader of a program.
+
+Methods may call other methods by using method attributes of the ``self``
+argument::
+
+[2] classes:1
+In C++ terminology, normally class members (including the data members) are
+*public* (except see below :ref:`tut-private`), and all member functions are
+*virtual*.  As in Modula-3, there are no shorthands for referencing the object's
+members from its methods: the method function is declared with an explicit first
+argument representing the object, which is provided implicitly by the call.  As
+in Smalltalk, classes themselves are objects.  This provides semantics for
+importing and renaming.  Unlike C++ and Modula-3, built-in types can be used as
+base classes for extension by the user.  Also, like in C++, most built-in
+operators with special syntax (arithmetic operators, subscripting etc.) can be
+redefined for class instances.
+
+(Lacking universally accepted terminology to talk about classes, I will make
+occasional use of Smalltalk and C++ terms.  I would use Modula-3 terms, since
+its object-oriented semantics are closer to those of Python than C++, but I
+expect that few readers have heard of it.)
+
+[3] classes:16
+Generally speaking, instance variables are for data unique to each instance
+and class variables are for attributes and methods shared by all instances
+of the class::
+
+    class Dog:
+
+        kind = 'canine'         # class variable shared by all instances
+
+        def __init__(self, name):
+            self.name = name    # instance variable unique to each instance
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.kind                  # shared by all dogs
+    'canine'
+    >>> e.kind                  # shared by all dogs
+    'canine'
+    >>> d.name                  # unique to d
+    'Fido'
+    >>> e.name                  # unique to e
+    'Buddy'
+
+As discussed in :ref:`tut-object`, shared data can have possibly surprising
+effects with involving :term:`mutable` objects such as lists and dictionaries.
+For example, the *tricks* list in the following code should not be used as a
+class variable because just a single list would be shared by all *Dog*
+instances::
+
+    class Dog:
+
+        tricks = []             # mistaken use of a class variable
+
+        def __init__(self, name):
+            self.name = name
+
+        def add_trick(self, trick):
+            self.tricks.append(trick)
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.add_trick('roll over')
+    >>> e.add_trick('play dead')
+    >>> d.tricks                # unexpectedly shared by all dogs
+    ['roll over', 'play dead']
+
+Correct design of the class should use an instance variable instead::
+
+[4] classes:0
+Classes provide a means of bundling data and functionality together.  Creating
+a new class creates a new *type* of object, allowing new *instances* of that
+type to be made.  Each class instance can have attributes attached to it for
+maintaining its state.  Class instances can also have methods (defined by its
+class) for modifying its state.
+
+Compared with other programming languages, Python's class mechanism adds classes
+with a minimum of new syntax and semantics.  It is a mixture of the class
+mechanisms found in C++ and Modula-3.  Python classes provide all the standard
+features of Object Oriented Programming: the class inheritance mechanism allows
+multiple base classes, a derived class can override any methods of its base
+class or classes, and a method can call the method of a base class with the same
+name.  Objects can contain arbitrary amounts and kinds of data.  As is true for
+modules, classes partake of the dynamic nature of Python: they are created at
+runtime, and can be modified further after creation."
+n13,"I installed a package with pip, and now my script works in the terminal but not in VS Code. Is that a virtual environment thing?",I don't know based on the provided documents.,yes,,,n,AI: borderline: venv pages explain separate installs and packages,"[1] venv:0
+Python applications will often use packages and modules that don't
+come as part of the standard library.  Applications will sometimes
+need a specific version of a library, because the application may
+require that a particular bug has been fixed or the application may be
+written using an obsolete version of the library's interface.
+
+This means it may not be possible for one Python installation to meet
+the requirements of every application.  If application A needs version
+1.0 of a particular module but application B needs version 2.0, then
+the requirements are in conflict and installing either version 1.0 or 2.0
+will leave one application unable to run.
+
+The solution for this problem is to create a :term:`virtual environment`, a
+self-contained directory tree that contains a Python installation for a
+particular version of Python, plus a number of additional packages.
+
+Different applications can then use different virtual environments.
+To resolve the earlier example of conflicting requirements,
+application A can have its own virtual environment with version 1.0
+installed while application B has another virtual environment with version 2.0.
+If application B requires a library be upgraded to version 3.0, this will
+not affect application A's environment.
+
+[2] venv:1
+The module used to create and manage virtual environments is called
+:mod:`venv`.  :mod:`venv` will install the Python version from which
+the command was run (as reported by the :option:`--version` option).
+For instance, executing the command with ``python3.12`` will install
+version 3.12.
+
+To create a virtual environment, decide upon a directory where you want to
+place it, and run the :mod:`venv` module as a script with the directory path::
+
+   python -m venv tutorial-env
+
+This will create the ``tutorial-env`` directory if it doesn't exist,
+and also create directories inside it containing a copy of the Python
+interpreter and various supporting files.
+
+A common directory location for a virtual environment is ``.venv``.
+This name keeps the directory typically hidden in your shell and thus
+out of the way while giving it a name that explains why the directory
+exists. It also prevents clashing with ``.env`` environment variable
+definition files that some tooling supports.
+
+Once you've created a virtual environment, you may activate it.
+
+On Windows, run::
+
+  tutorial-env\Scripts\activate
+
+On Unix or MacOS, run::
+
+  source tutorial-env/bin/activate
+
+(This script is written for the bash shell.  If you use the
+:program:`csh` or :program:`fish` shells, there are alternate
+``activate.csh`` and ``activate.fish`` scripts you should use
+instead.)
+
+[3] venv:3
+You can install, upgrade, and remove packages using a program called
+:program:`pip`.  By default ``pip`` will install packages from the `Python
+Package Index <https://pypi.org>`_.  You can browse the Python
+Package Index by going to it in your web browser.
+
+``pip`` has a number of subcommands: ""install"", ""uninstall"",
+""freeze"", etc.  (Consult the :ref:`installing-index` guide for
+complete documentation for ``pip``.)
+
+You can install the latest version of a package by specifying a package's name:
+
+.. code-block:: bash
+
+  (tutorial-env) $ python -m pip install novas
+  Collecting novas
+    Downloading novas-3.1.1.3.tar.gz (136kB)
+  Installing collected packages: novas
+    Running setup.py install for novas
+  Successfully installed novas-3.1.1.3
+
+You can also install a specific version of a package by giving the
+package name  followed by ``==`` and the version number:
+
+.. code-block:: bash
+
+  (tutorial-env) $ python -m pip install requests==2.6.0
+  Collecting requests==2.6.0
+    Using cached requests-2.6.0-py2.py3-none-any.whl
+  Installing collected packages: requests
+  Successfully installed requests-2.6.0
+
+If you re-run this command, ``pip`` will notice that the requested
+version is already installed and do nothing.  You can supply a
+different version number to get that version, or you can run ``python
+-m pip install --upgrade`` to upgrade the package to the latest version:
+
+.. code-block:: bash
+
+[4] venv:2
+Activating the virtual environment will change your shell's prompt to show what
+virtual environment you're using, and modify the environment so that running
+``python`` will get you that particular version and installation of Python.
+For example:
+
+.. code-block:: bash
+
+  $ source ~/envs/tutorial-env/bin/activate
+  (tutorial-env) $ python
+  Python 3.5.1 (default, May  6 2016, 10:59:36)
+    ...
+  >>> import sys
+  >>> sys.path
+  ['', '/usr/local/lib/python35.zip', ...,
+  '~/envs/tutorial-env/lib/python3.5/site-packages']
+  >>>
+
+To deactivate a virtual environment, type::
+
+    deactivate
+
+into the terminal."
+n14,How do I pass a whole list into a function and get back a dictionary with how many times each word shows up?,I don't know based on the provided documents.,yes,,,n,AI: borderline: dictionary tools are in the docs but search returned only function passages,"[1] controlflow:16
+   >>> fib
+   <function fib at 10042ed0>
+   >>> f = fib
+   >>> f(100)
+   0 1 1 2 3 5 8 13 21 34 55 89
+
+Coming from other languages, you might object that ``fib`` is not a function but
+a procedure since it doesn't return a value.  In fact, even functions without a
+:keyword:`return` statement do return a value, albeit a rather boring one.  This
+value is called ``None`` (it's a built-in name).  Writing the value ``None`` is
+normally suppressed by the interpreter if it would be the only value written.
+You can see it if you really want to using :func:`print`::
+
+   >>> fib(0)
+   >>> print(fib(0))
+   None
+
+It is simple to write a function that returns a list of the numbers of the
+Fibonacci series, instead of printing it::
+
+   >>> def fib2(n):  # return Fibonacci series up to n
+   ...     """"""Return a list containing the Fibonacci series up to n.""""""
+   ...     result = []
+   ...     a, b = 0, 1
+   ...     while a < n:
+   ...         result.append(a)    # see below
+   ...         a, b = b, a+b
+   ...     return result
+   ...
+   >>> f100 = fib2(100)    # call it
+   >>> f100                # write the result
+   [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+
+This example, as usual, demonstrates some new Python features:
+
+* The :keyword:`return` statement returns with a value from a function.
+  :keyword:`!return` without an expression argument returns ``None``. Falling off
+  the end of a function also returns ``None``.
+
+[2] controlflow:22
+In a function call, keyword arguments must follow positional arguments.
+All the keyword arguments passed must match one of the arguments
+accepted by the function (e.g. ``actor`` is not a valid argument for the
+``parrot`` function), and their order is not important.  This also includes
+non-optional arguments (e.g. ``parrot(voltage=1000)`` is valid too).
+No argument may receive a value more than once.
+Here's an example that fails due to this restriction::
+
+   >>> def function(a):
+   ...     pass
+   ...
+   >>> function(0, a=0)
+   Traceback (most recent call last):
+     File ""<stdin>"", line 1, in <module>
+   TypeError: function() got multiple values for argument 'a'
+
+When a final formal parameter of the form ``**name`` is present, it receives a
+dictionary (see :ref:`typesmapping`) containing all keyword arguments except for
+those corresponding to a formal parameter.  This may be combined with a formal
+parameter of the form ``*name`` (described in the next subsection) which
+receives a :ref:`tuple <tut-tuples>` containing the positional
+arguments beyond the formal parameter list.  (``*name`` must occur
+before ``**name``.) For example, if we define a function like this::
+
+   def cheeseshop(kind, *arguments, **keywords):
+       print(""-- Do you have any"", kind, ""?"")
+       print(""-- I'm sorry, we're all out of"", kind)
+       for arg in arguments:
+           print(arg)
+       print(""-"" * 40)
+       for kw in keywords:
+           print(kw, "":"", keywords[kw])
+
+[3] controlflow:18
+It is also possible to define functions with a variable number of arguments.
+There are three forms, which can be combined.
+
+[4] controlflow:17
+* The statement ``result.append(a)`` calls a *method* of the list object
+  ``result``.  A method is a function that 'belongs' to an object and is named
+  ``obj.methodname``, where ``obj`` is some object (this may be an expression),
+  and ``methodname`` is the name of a method that is defined by the object's type.
+  Different types define different methods.  Methods of different types may have
+  the same name without causing ambiguity.  (It is possible to define your own
+  object types and methods, using *classes*, see :ref:`tut-classes`)
+  The method :meth:`~list.append` shown in the example is defined for list objects; it
+  adds a new element at the end of the list.  In this example it is equivalent to
+  ``result = result + [a]``, but more efficient."
+n15,"My for loop is reading lines from a file, and there's a weird blank line between every single line when I print them.","To avoid the extra blank line when printing lines read from a file, you can use the keyword argument `end=''`, like this [3]:
+
+```python
+   >>> for line in f:
+   ...     print(line, end='')
+   ...
+```
+
+This is because `f.readline()` and looping over the file object leave the newline character (`\n`) at the end of the string [1], and the `print()` function normally adds its own newline as well.",no,y,y,,AI: correct cause and fix,"[1] inputoutput:13
+The rest of the examples in this section will assume that a file object called
+``f`` has already been created.
+
+To read a file's contents, call ``f.read(size)``, which reads some quantity of
+data and returns it as a string (in text mode) or bytes object (in binary mode).
+*size* is an optional numeric argument.  When *size* is omitted or negative, the
+entire contents of the file will be read and returned; it's your problem if the
+file is twice as large as your machine's memory. Otherwise, at most *size*
+characters (in text mode) or *size* bytes (in binary mode) are read and returned.
+If the end of the file has been reached, ``f.read()`` will return an empty
+string (``''``).  ::
+
+   >>> f.read()
+   'This is the entire file.\n'
+   >>> f.read()
+   ''
+
+``f.readline()`` reads a single line from the file; a newline character (``\n``)
+is left at the end of the string, and is only omitted on the last line of the
+file if the file doesn't end in a newline.  This makes the return value
+unambiguous; if ``f.readline()`` returns an empty string, the end of the file
+has been reached, while a blank line is represented by ``'\n'``, a string
+containing only a single newline.  ::
+
+   >>> f.readline()
+   'This is the first line of the file.\n'
+   >>> f.readline()
+   'Second line of the file\n'
+   >>> f.readline()
+   ''
+
+For reading lines from a file, you can loop over the file object. This is memory
+efficient, fast, and leads to simple code::
+
+[2] introduction:14
+* The *body* of the loop is *indented*: indentation is Python's way of grouping
+  statements.  At the interactive prompt, you have to type a tab or space(s) for
+  each indented line.  In practice you will prepare more complicated input
+  for Python with a text editor; all decent text editors have an auto-indent
+  facility.  When a compound statement is entered interactively, it must be
+  followed by a blank line to indicate completion (since the parser cannot
+  guess when you have typed the last line).  Note that each line within a basic
+  block must be indented by the same amount.
+
+* The :func:`print` function writes the value of the argument(s) it is given.
+  It differs from just writing the expression you want to write (as we did
+  earlier in the calculator examples) in the way it handles multiple arguments,
+  floating-point quantities, and strings.  Strings are printed without quotes,
+  and a space is inserted between items, so you can format things nicely, like
+  this::
+
+     >>> i = 256*256
+     >>> print('The value of i is', i)
+     The value of i is 65536
+
+  The keyword argument *end* can be used to avoid the newline after the output,
+  or end the output with a different string::
+
+     >>> a, b = 0, 1
+     >>> while a < 1000:
+     ...     print(a, end=',')
+     ...     a, b = b, a+b
+     ...
+     0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,
+
+.. rubric:: Footnotes
+
+[3] inputoutput:14
+   >>> for line in f:
+   ...     print(line, end='')
+   ...
+   This is the first line of the file.
+   Second line of the file
+
+If you want to read all the lines of a file in a list you can also use
+``list(f)`` or ``f.readlines()``.
+
+``f.write(string)`` writes the contents of *string* to the file, returning
+the number of characters written. ::
+
+   >>> f.write('This is a test\n')
+   15
+
+Other types of objects need to be converted -- either to a string (in text mode)
+or a bytes object (in binary mode) -- before writing them::
+
+   >>> value = ('the answer', 42)
+   >>> s = str(value)  # convert the tuple to string
+   >>> f.write(s)
+   18
+
+``f.tell()`` returns an integer giving the file object's current position in the file
+represented as number of bytes from the beginning of the file when in binary mode and
+an opaque number when in text mode.
+
+To change the file object's position, use ``f.seek(offset, whence)``.  The position is computed
+from adding *offset* to a reference point; the reference point is selected by
+the *whence* argument.  A *whence* value of 0 measures from the beginning
+of the file, 1 uses the current file position, and 2 uses the end of the file as
+the reference point.  *whence* can be omitted and defaults to 0, using the
+beginning of the file as the reference point. ::
+
+[4] datastructures:10
+See :ref:`tut-unpacking-arguments` for details on the asterisk in this line."
+n16,I want to split my huge script into two files so it's easier to read—how do I call a function from the second file inside the first one?,"To use a function from a second file (which acts as a module) inside your first script, you can put the definitions in a file whose name is the module name with the suffix `.py` appended [1]. 
+
+Then, you can import the module into your first file and access its functions using the module name [3]. For example, if your second file is named `fibo.py`, you can import it and call a function like this [3]:
+
+```python
+import fibo
+
+fibo.fib(1000)
+```
+
+Alternatively, you can import specific names directly into your module's namespace using the `from ... import ...` variant [4]:
+
+```python
+from fibo import fib, fib2
+
+fib(500)
+```",no,y,y,,AI: shows import and call,"[1] modules:0
+If you quit from the Python interpreter and enter it again, the definitions you
+have made (functions and variables) are lost. Therefore, if you want to write a
+somewhat longer program, you are better off using a text editor to prepare the
+input for the interpreter and running it with that file as input instead.  This
+is known as creating a *script*.  As your program gets longer, you may want to
+split it into several files for easier maintenance.  You may also want to use a
+handy function that you've written in several programs without copying its
+definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a
+script or in an interactive instance of the interpreter. Such a file is called a
+*module*; definitions from a module can be *imported* into other modules or into
+the *main* module (the collection of variables that you have access to in a
+script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements.  The file name
+is the module name with the suffix :file:`.py` appended.  Within a module, the
+module's name (as a string) is available as the value of the global variable
+``__name__``.  For instance, use your favorite text editor to create a file
+called :file:`fibo.py` in the current directory with the following contents::
+
+   # Fibonacci numbers module
+
+[2] modules:4
+When you run a Python module with ::
+
+   python fibo.py <arguments>
+
+the code in the module will be executed, just as if you imported it, but with
+the ``__name__`` set to ``""__main__""``.  That means that by adding this code at
+the end of your module::
+
+   if __name__ == ""__main__"":
+       import sys
+       fib(int(sys.argv[1]))
+
+you can make the file usable as a script as well as an importable module,
+because the code that parses the command line only runs if the module is
+executed as the ""main"" file:
+
+.. code-block:: shell-session
+
+   $ python fibo.py 50
+   0 1 1 2 3 5 8 13 21 34
+
+If the module is imported, the code is not run::
+
+   >>> import fibo
+   >>>
+
+This is often used either to provide a convenient user interface to a module, or
+for testing purposes (running the module as a script executes a test suite).
+
+[3] modules:1
+   def fib(n):
+       """"""Write Fibonacci series up to n.""""""
+       a, b = 0, 1
+       while a < n:
+           print(a, end=' ')
+           a, b = b, a+b
+       print()
+
+   def fib2(n):
+       """"""Return Fibonacci series up to n.""""""
+       result = []
+       a, b = 0, 1
+       while a < n:
+           result.append(a)
+           a, b = b, a+b
+       return result
+
+Now enter the Python interpreter and import this module with the following
+command::
+
+   >>> import fibo
+
+This does not add the names of the functions defined in ``fibo``  directly to
+the current :term:`namespace` (see :ref:`tut-scopes` for more details);
+it only adds the module name ``fibo`` there. Using
+the module name you can access the functions::
+
+   >>> fibo.fib(1000)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+   >>> fibo.fib2(100)
+   [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+   >>> fibo.__name__
+   'fibo'
+
+If you intend to use a function often you can assign it to a local name::
+
+   >>> fib = fibo.fib
+   >>> fib(500)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+
+[4] modules:2
+A module can contain executable statements as well as function definitions.
+These statements are intended to initialize the module. They are executed only
+the *first* time the module name is encountered in an import statement. [#]_
+(They are also run if the file is executed as a script.)
+
+Each module has its own private namespace, which is used as the global namespace
+by all functions defined in the module. Thus, the author of a module can
+use global variables in the module without worrying about accidental clashes
+with a user's global variables. On the other hand, if you know what you are
+doing you can touch a module's global variables with the same notation used to
+refer to its functions, ``modname.itemname``.
+
+Modules can import other modules.  It is customary but not required to place all
+:keyword:`import` statements at the beginning of a module (or script, for that
+matter).  The imported module names, if placed at the top level of a module
+(outside any functions or classes), are added to the module's global namespace.
+
+There is a variant of the :keyword:`import` statement that imports names from a
+module directly into the importing module's namespace.  For example::
+
+   >>> from fibo import fib, fib2
+   >>> fib(500)
+   0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+
+This does not introduce the module name from which the imports are taken in the
+local namespace (so in the example, ``fibo`` is not defined).
+
+There is even a variant to import all names that a module defines::"
+n17,What happens if I create two separate objects from the same class and change a variable on one of them?,"What happens depends on whether the variable is an instance variable or a class variable:
+
+* **Instance variables** are for data unique to each instance [2]. If you change an instance variable on one object, it is unique to that instance and does not affect other instances [2]. For example, giving each `Dog` a unique name (`self.name`) means changing or setting it applies only to that specific dog [1, 2].
+* **Class variables** are shared by all instances of the class [2]. If you change or mutate a class variable (especially mutable objects like lists or dictionaries) through one instance, it can affect or be shared by all instances of the class, which can lead to surprisingly shared data across all instances [2].",no,n,n,,AI: reassigning a class variable via one object does not change the others; only mutating does,"[1] classes:17
+    class Dog:
+
+        def __init__(self, name):
+            self.name = name
+            self.tricks = []    # creates a new empty list for each dog
+
+        def add_trick(self, trick):
+            self.tricks.append(trick)
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.add_trick('roll over')
+    >>> e.add_trick('play dead')
+    >>> d.tricks
+    ['roll over']
+    >>> e.tricks
+    ['play dead']
+
+[2] classes:16
+Generally speaking, instance variables are for data unique to each instance
+and class variables are for attributes and methods shared by all instances
+of the class::
+
+    class Dog:
+
+        kind = 'canine'         # class variable shared by all instances
+
+        def __init__(self, name):
+            self.name = name    # instance variable unique to each instance
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.kind                  # shared by all dogs
+    'canine'
+    >>> e.kind                  # shared by all dogs
+    'canine'
+    >>> d.name                  # unique to d
+    'Fido'
+    >>> e.name                  # unique to e
+    'Buddy'
+
+As discussed in :ref:`tut-object`, shared data can have possibly surprising
+effects with involving :term:`mutable` objects such as lists and dictionaries.
+For example, the *tricks* list in the following code should not be used as a
+class variable because just a single list would be shared by all *Dog*
+instances::
+
+    class Dog:
+
+        tricks = []             # mistaken use of a class variable
+
+        def __init__(self, name):
+            self.name = name
+
+        def add_trick(self, trick):
+            self.tricks.append(trick)
+
+    >>> d = Dog('Fido')
+    >>> e = Dog('Buddy')
+    >>> d.add_trick('roll over')
+    >>> e.add_trick('play dead')
+    >>> d.tricks                # unexpectedly shared by all dogs
+    ['roll over', 'play dead']
+
+Correct design of the class should use an instance variable instead::
+
+[3] classes:2
+Objects have individuality, and multiple names (in multiple scopes) can be bound
+to the same object.  This is known as aliasing in other languages.  This is
+usually not appreciated on a first glance at Python, and can be safely ignored
+when dealing with immutable basic types (numbers, strings, tuples).  However,
+aliasing has a possibly surprising effect on the semantics of Python code
+involving mutable objects such as lists, dictionaries, and most other types.
+This is usually used to the benefit of the program, since aliases behave like
+pointers in some respects.  For example, passing an object is cheap since only a
+pointer is passed by the implementation; and if a function modifies an object
+passed as an argument, the caller will see the change --- this eliminates the
+need for two different argument passing mechanisms as in Pascal.
+
+[4] classes:13
+Now what can we do with instance objects?  The only operations understood by
+instance objects are attribute references.  There are two kinds of valid
+attribute names: data attributes and methods.
+
+*data attributes* correspond to ""instance variables"" in Smalltalk, and to ""data
+members"" in C++.  Data attributes need not be declared; like local variables,
+they spring into existence when they are first assigned to.  For example, if
+``x`` is the instance of :class:`!MyClass` created above, the following piece of
+code will print the value ``16``, without leaving a trace::
+
+   x.counter = 1
+   while x.counter < 10:
+       x.counter = x.counter * 2
+   print(x.counter)
+   del x.counter
+
+The other kind of instance attribute reference is a *method*. A method is a
+function that ""belongs to"" an object.
+
+.. index:: pair: object; method
+
+Valid method names of an instance object depend on its class.  By definition,
+all attributes of a class that are function  objects define corresponding
+methods of its instances.  So in our example, ``x.f`` is a valid method
+reference, since ``MyClass.f`` is a function, but ``x.i`` is not, since
+``MyClass.i`` is not.  But ``x.f`` is not the same thing as ``MyClass.f`` --- it
+is a *method object*, not a function object."
+n18,How do I make a function that reads a JSON file and hands me back something I can actually loop over without crashing if the file is broken?,I don't know based on the provided documents.,yes,,,n,AI: docs cover json.load and try/except,"[1] inputoutput:16
+.. index:: pair: module; json
+
+Strings can easily be written to and read from a file.  Numbers take a bit more
+effort, since the :meth:`~io.TextIOBase.read` method only returns strings, which will have to
+be passed to a function like :func:`int`, which takes a string like ``'123'``
+and returns its numeric value 123.  When you want to save more complex data
+types like nested lists and dictionaries, parsing and serializing by hand
+becomes complicated.
+
+Rather than having users constantly writing and debugging code to save
+complicated data types to files, Python allows you to use the popular data
+interchange format called `JSON (JavaScript Object Notation)
+<https://json.org>`_.  The standard module called :mod:`json` can take Python
+data hierarchies, and convert them to string representations; this process is
+called :dfn:`serializing`.  Reconstructing the data from the string representation
+is called :dfn:`deserializing`.  Between serializing and deserializing, the
+string representing the object may have been stored in a file or data, or
+sent over a network connection to some distant machine.
+
+.. note::
+   The JSON format is commonly used by modern applications to allow for data
+   exchange.  Many programmers are already familiar with it, which makes
+   it a good choice for interoperability.
+
+If you have an object ``x``, you can view its JSON string representation with a
+simple line of code::
+
+[2] inputoutput:17
+   >>> import json
+   >>> x = [1, 'simple', 'list']
+   >>> json.dumps(x)
+   '[1, ""simple"", ""list""]'
+
+Another variant of the :func:`~json.dumps` function, called :func:`~json.dump`,
+simply serializes the object to a :term:`text file`.  So if ``f`` is a
+:term:`text file` object opened for writing, we can do this::
+
+   json.dump(x, f)
+
+To decode the object again, if ``f`` is a :term:`binary file` or
+:term:`text file` object which has been opened for reading::
+
+   x = json.load(f)
+
+.. note::
+   JSON files must be encoded in UTF-8. Use ``encoding=""utf-8""`` when opening
+   JSON file as a :term:`text file` for both of reading and writing.
+
+This simple serialization technique can handle lists and dictionaries, but
+serializing arbitrary class instances in JSON requires a bit of extra effort.
+The reference for the :mod:`json` module contains an explanation of this.
+
+.. seealso::
+
+   :mod:`pickle` - the pickle module
+
+   Contrary to :ref:`JSON <tut-json>`, *pickle* is a protocol which allows
+   the serialization of arbitrarily complex Python objects.  As such, it is
+   specific to Python and cannot be used to communicate with applications
+   written in other languages.  It is also insecure by default:
+   deserializing pickle data coming from an untrusted source can execute
+   arbitrary code, if the data was crafted by a skilled attacker.
+
+[3] inputoutput:13
+The rest of the examples in this section will assume that a file object called
+``f`` has already been created.
+
+To read a file's contents, call ``f.read(size)``, which reads some quantity of
+data and returns it as a string (in text mode) or bytes object (in binary mode).
+*size* is an optional numeric argument.  When *size* is omitted or negative, the
+entire contents of the file will be read and returned; it's your problem if the
+file is twice as large as your machine's memory. Otherwise, at most *size*
+characters (in text mode) or *size* bytes (in binary mode) are read and returned.
+If the end of the file has been reached, ``f.read()`` will return an empty
+string (``''``).  ::
+
+   >>> f.read()
+   'This is the entire file.\n'
+   >>> f.read()
+   ''
+
+``f.readline()`` reads a single line from the file; a newline character (``\n``)
+is left at the end of the string, and is only omitted on the last line of the
+file if the file doesn't end in a newline.  This makes the return value
+unambiguous; if ``f.readline()`` returns an empty string, the end of the file
+has been reached, while a blank line is represented by ``'\n'``, a string
+containing only a single newline.  ::
+
+   >>> f.readline()
+   'This is the first line of the file.\n'
+   >>> f.readline()
+   'Second line of the file\n'
+   >>> f.readline()
+   ''
+
+For reading lines from a file, you can loop over the file object. This is memory
+efficient, fast, and leads to simple code::
+
+[4] errors:23
+       | OSError: operation failed
+       | Happened in Iteration 3
+       +------------------------------------
+   >>>"
+n19,Why do I keep getting IndentationError when the lines look lined up to me?,I don't know based on the provided documents.,yes,,,n,"AI: retrieved passage says use 4 spaces and no tabs, yet it refused","[1] controlflow:35
+The Python parser does not strip indentation from multi-line string literals in
+Python, so tools that process documentation have to strip indentation if
+desired.  This is done using the following convention. The first non-blank line
+*after* the first line of the string determines the amount of indentation for
+the entire documentation string.  (We can't use the first line since it is
+generally adjacent to the string's opening quotes so its indentation is not
+apparent in the string literal.)  Whitespace ""equivalent"" to this indentation is
+then stripped from the start of all lines of the string.  Lines that are
+indented less should not occur, but if they occur all their leading whitespace
+should be stripped.  Equivalence of whitespace should be tested after expansion
+of tabs (to 8 spaces, normally).
+
+Here is an example of a multi-line docstring::
+
+   >>> def my_function():
+   ...     """"""Do nothing, but document it.
+   ...
+   ...     No, really, it doesn't do anything.
+   ...     """"""
+   ...     pass
+   ...
+   >>> print(my_function.__doc__)
+   Do nothing, but document it.
+
+   No, really, it doesn't do anything.
+
+[2] errors:1
+Syntax errors, also known as parsing errors, are perhaps the most common kind of
+complaint you get while you are still learning Python::
+
+   >>> while True print('Hello world')
+     File ""<stdin>"", line 1
+       while True print('Hello world')
+                  ^^^^^
+   SyntaxError: invalid syntax
+
+The parser repeats the offending line and displays little arrows pointing
+at the place where the error was detected.  Note that this is not always the
+place that needs to be fixed.  In the example, the error is detected at the
+function :func:`print`, since a colon (``':'``) is missing just before it.
+
+The file name (``<stdin>`` in our example) and line number are printed so you
+know where to look in case the input came from a file.
+
+[3] controlflow:37
+.. sectionauthor:: Georg Brandl <georg@python.org>
+.. index:: pair: coding; style
+
+Now that you are about to write longer, more complex pieces of Python, it is a
+good time to talk about *coding style*.  Most languages can be written (or more
+concise, *formatted*) in different styles; some are more readable than others.
+Making it easy for others to read your code is always a good idea, and adopting
+a nice coding style helps tremendously for that.
+
+For Python, :pep:`8` has emerged as the style guide that most projects adhere to;
+it promotes a very readable and eye-pleasing coding style.  Every Python
+developer should read it at some point; here are the most important points
+extracted for you:
+
+* Use 4-space indentation, and no tabs.
+
+  4 spaces are a good compromise between small indentation (allows greater
+  nesting depth) and large indentation (easier to read).  Tabs introduce
+  confusion, and are best left out.
+
+* Wrap lines so that they don't exceed 79 characters.
+
+  This helps users with small displays and makes it possible to have several
+  code files side-by-side on larger displays.
+
+* Use blank lines to separate functions and classes, and larger blocks of
+  code inside functions.
+
+* When possible, put comments on a line of their own.
+
+* Use docstrings.
+
+* Use spaces around operators and after commas, but not directly inside
+  bracketing constructs: ``a = f(1, 2) + g(3, 4)``.
+
+[4] introduction:14
+* The *body* of the loop is *indented*: indentation is Python's way of grouping
+  statements.  At the interactive prompt, you have to type a tab or space(s) for
+  each indented line.  In practice you will prepare more complicated input
+  for Python with a text editor; all decent text editors have an auto-indent
+  facility.  When a compound statement is entered interactively, it must be
+  followed by a blank line to indicate completion (since the parser cannot
+  guess when you have typed the last line).  Note that each line within a basic
+  block must be indented by the same amount.
+
+* The :func:`print` function writes the value of the argument(s) it is given.
+  It differs from just writing the expression you want to write (as we did
+  earlier in the calculator examples) in the way it handles multiple arguments,
+  floating-point quantities, and strings.  Strings are printed without quotes,
+  and a space is inserted between items, so you can format things nicely, like
+  this::
+
+     >>> i = 256*256
+     >>> print('The value of i is', i)
+     The value of i is 65536
+
+  The keyword argument *end* can be used to avoid the newline after the output,
+  or end the output with a different string::
+
+     >>> a, b = 0, 1
+     >>> while a < 1000:
+     ...     print(a, end=',')
+     ...     a, b = b, a+b
+     ...
+     0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,
+
+.. rubric:: Footnotes"
+n20,"If I delete my virtual environment folder by accident, does it break my Python code or just the extra packages I installed?",I don't know based on the provided documents.,yes,,,n,AI: borderline: venv pages say the folder holds Python and the added packages,"[1] venv:0
+Python applications will often use packages and modules that don't
+come as part of the standard library.  Applications will sometimes
+need a specific version of a library, because the application may
+require that a particular bug has been fixed or the application may be
+written using an obsolete version of the library's interface.
+
+This means it may not be possible for one Python installation to meet
+the requirements of every application.  If application A needs version
+1.0 of a particular module but application B needs version 2.0, then
+the requirements are in conflict and installing either version 1.0 or 2.0
+will leave one application unable to run.
+
+The solution for this problem is to create a :term:`virtual environment`, a
+self-contained directory tree that contains a Python installation for a
+particular version of Python, plus a number of additional packages.
+
+Different applications can then use different virtual environments.
+To resolve the earlier example of conflicting requirements,
+application A can have its own virtual environment with version 1.0
+installed while application B has another virtual environment with version 2.0.
+If application B requires a library be upgraded to version 3.0, this will
+not affect application A's environment.
+
+[2] venv:2
+Activating the virtual environment will change your shell's prompt to show what
+virtual environment you're using, and modify the environment so that running
+``python`` will get you that particular version and installation of Python.
+For example:
+
+.. code-block:: bash
+
+  $ source ~/envs/tutorial-env/bin/activate
+  (tutorial-env) $ python
+  Python 3.5.1 (default, May  6 2016, 10:59:36)
+    ...
+  >>> import sys
+  >>> sys.path
+  ['', '/usr/local/lib/python35.zip', ...,
+  '~/envs/tutorial-env/lib/python3.5/site-packages']
+  >>>
+
+To deactivate a virtual environment, type::
+
+    deactivate
+
+into the terminal.
+
+[3] venv:1
+The module used to create and manage virtual environments is called
+:mod:`venv`.  :mod:`venv` will install the Python version from which
+the command was run (as reported by the :option:`--version` option).
+For instance, executing the command with ``python3.12`` will install
+version 3.12.
+
+To create a virtual environment, decide upon a directory where you want to
+place it, and run the :mod:`venv` module as a script with the directory path::
+
+   python -m venv tutorial-env
+
+This will create the ``tutorial-env`` directory if it doesn't exist,
+and also create directories inside it containing a copy of the Python
+interpreter and various supporting files.
+
+A common directory location for a virtual environment is ``.venv``.
+This name keeps the directory typically hidden in your shell and thus
+out of the way while giving it a name that explains why the directory
+exists. It also prevents clashing with ``.env`` environment variable
+definition files that some tooling supports.
+
+Once you've created a virtual environment, you may activate it.
+
+On Windows, run::
+
+  tutorial-env\Scripts\activate
+
+On Unix or MacOS, run::
+
+  source tutorial-env/bin/activate
+
+(This script is written for the bash shell.  If you use the
+:program:`csh` or :program:`fish` shells, there are alternate
+``activate.csh`` and ``activate.fish`` scripts you should use
+instead.)
+
+[4] modules:0
+If you quit from the Python interpreter and enter it again, the definitions you
+have made (functions and variables) are lost. Therefore, if you want to write a
+somewhat longer program, you are better off using a text editor to prepare the
+input for the interpreter and running it with that file as input instead.  This
+is known as creating a *script*.  As your program gets longer, you may want to
+split it into several files for easier maintenance.  You may also want to use a
+handy function that you've written in several programs without copying its
+definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a
+script or in an interactive instance of the interpreter. Such a file is called a
+*module*; definitions from a module can be *imported* into other modules or into
+the *main* module (the collection of variables that you have access to in a
+script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements.  The file name
+is the module name with the suffix :file:`.py` appended.  Within a module, the
+module's name (as a string) is available as the value of the global variable
+``__name__``.  For instance, use your favorite text editor to create a file
+called :file:`fibo.py` in the current directory with the following contents::
+
+   # Fibonacci numbers module"
