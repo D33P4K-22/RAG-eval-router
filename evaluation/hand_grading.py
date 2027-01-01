@@ -2,12 +2,15 @@
 
     python -m evaluation.hand_grading run     # writes the sheet
     python -m evaluation.hand_grading score   # totals your y/n grades
+
+Add --sheet NAME to keep a separate run, so earlier grades are not touched.
 """
 
 import argparse
 import csv
 import sys
 import time
+from pathlib import Path
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
@@ -16,7 +19,7 @@ from app.rag.embedder import EmbeddingError
 from app.rag.generator import REFUSAL, generate
 
 QUESTIONS_PATH = PROJECT_ROOT / "evaluation" / "human_questions.json"
-SHEET_PATH = PROJECT_ROOT / "evaluation" / "results" / "hand_grading.csv"
+RESULTS_DIR = PROJECT_ROOT / "evaluation" / "results"
 PAUSE_SECONDS = 5  # stays under 15 model calls a minute
 COLUMNS = [
     "id", "question", "answer", "refused",
@@ -34,9 +37,9 @@ def safe_cell(text: str) -> str:
     return "'" + text if text.startswith(("=", "+", "-", "@")) else text
 
 
-def run() -> None:
-    if SHEET_PATH.exists():  # never overwrite grades you have typed
-        raise ValueError(f"{SHEET_PATH.name} already exists. Move it to start again.")
+def run(sheet: Path) -> None:
+    if sheet.exists():  # never overwrite grades you have typed
+        raise ValueError(f"{sheet.name} already exists. Move it to start again.")
     questions = TypeAdapter(list[Question]).validate_json(
         QUESTIONS_PATH.read_text(encoding="utf-8")
     )
@@ -61,17 +64,17 @@ def run() -> None:
         )
         print(f"{item.id} {'refused' if refused else 'answered'}", flush=True)
 
-    SHEET_PATH.parent.mkdir(parents=True, exist_ok=True)
+    sheet.parent.mkdir(parents=True, exist_ok=True)
     # utf-8-sig lets Excel read special characters correctly.
-    with SHEET_PATH.open("w", encoding="utf-8-sig", newline="") as file:
+    with sheet.open("w", encoding="utf-8-sig", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Saved {SHEET_PATH}")
+    print(f"Saved {sheet}")
 
 
-def score() -> None:
-    raw = SHEET_PATH.read_bytes()
+def score(sheet: Path) -> None:
+    raw = sheet.read_bytes()
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:  # Excel may re-save in the Windows encoding
@@ -100,9 +103,11 @@ def score() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["run", "score"])
-    action = parser.parse_args().action
+    parser.add_argument("--sheet", default="hand_grading", help="file name, no .csv")
+    args = parser.parse_args()
+    sheet = RESULTS_DIR / f"{args.sheet}.csv"
     try:
-        run() if action == "run" else score()
+        run(sheet) if args.action == "run" else score(sheet)
     except (EmbeddingError, ValidationError, ValueError, LookupError, KeyError, OSError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
