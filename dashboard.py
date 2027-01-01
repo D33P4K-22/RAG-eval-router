@@ -1,5 +1,6 @@
 """Product page with a live demo, evaluation results and the request log."""
 
+import csv
 import json
 import logging
 import os
@@ -161,12 +162,36 @@ def show_retrieval() -> None:
     st.bar_chart(table.T, stack=False, color=["#F2A93B", "#4FD1A5", "#7C9CF5"][: len(table)])
 
 
+def graded_score() -> tuple[int, int] | None:
+    """Correct and total answers in the graded sheet of new questions."""
+    path = RESULTS_DIR / "hand_grading.csv"
+    if not path.exists():
+        return None
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.DictReader(file))
+    correct = 0
+    for row in rows:
+        refused = row["refused"].strip().lower() == "yes"
+        needed = ["refusal_right"] if refused else ["supported", "complete"]
+        correct += all(row[name].strip().lower() == "y" for name in needed)
+    return correct, len(rows)
+
+
 def show_answers() -> None:
     st.caption("Scored 1 to 5 by an LLM judge.")
     easy = load_records("answers_baseline")
     if easy:
         st.subheader("Easy set, cheap model")
         st.dataframe(pd.DataFrame({"cheap": summarise(list(easy.values()))}).T)
+
+    score = graded_score()
+    if score:
+        st.subheader("New questions, graded row by row")
+        st.markdown(
+            f"**{score[0]} of {score[1]} correct.** Questions written by a separate "
+            "AI without seeing the documents; graded mostly by an AI, partly by me. "
+            "Correct means supported and complete, or a justified refusal."
+        )
 
     cheap = load_records("answers_hard_baseline")
     strong = load_records("answers_hard_strong")
@@ -235,6 +260,9 @@ def headline_stats() -> list[tuple[str, str]]:
         )
         refused = sum(r.refused for r in results)
         items.append((f"{refused}/{len(results)}", "unanswerable questions refused, not made up"))
+    score = graded_score()
+    if score:
+        items.append((f"{score[0]}/{score[1]}", "new, casually worded questions answered correctly"))
     return items
 
 

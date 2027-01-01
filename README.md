@@ -50,6 +50,14 @@ The judge could not tell the two apart, while the strong model wrote about 4.6 t
 
 All 12 questions the documents cannot answer (off-topic, missing topics, a false premise, an instruction to ignore the sources) were refused.
 
+### New, casually worded questions (the hardest test)
+
+20 questions written by a separate AI without seeing the documents, graded row by row (mostly by an AI, partly by me). Correct means supported and complete, or a justified refusal.
+
+**11 of 20 correct.** The main failure is refusing questions the documents can partly answer (6 of 7 refusals judged wrong).
+
+I tried letting the model give partial answers. Refusals fell from 7 to 4, but correct answers stayed at 11 and one unanswerable question no longer got the exact refusal, so I reverted it.
+
 ### Cache and latency (scripted traffic)
 
 | | Requests | Median latency | Answer-model tokens |
@@ -76,6 +84,7 @@ Cache misses were far slower than the model alone. Timing the database step show
 
 - The test sets are small, and the questions were written with an AI assistant from the same documents.
 - The judge is the same model that writes the cheap answers, which may bias scores.
+- It over-refuses casually worded questions (see above), and the easy-set scores overstate quality.
 - Known search miss: "How do I pass a dictionary as keyword arguments?" does not retrieve the *Unpacking Argument Lists* passage.
 - The strong model (free tier) has at times timed out or been unavailable.
 - Judge scores hit the maximum on both sets, so the evaluation is too easy to separate good from better.
